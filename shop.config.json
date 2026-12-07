@@ -1,0 +1,35 @@
+{
+  "shopDomain": "www.boxxtool.com",
+  "adapter": "auto",
+  "storefrontToken": "",
+  "storefrontApiVersion": "2026-04",
+  "locale": "de-DE",
+  "currency": "EUR",
+  "shareBaseUrl": "",
+  "colorValues": {
+    "hellgrau": "Hellgrau",
+    "anthrazit": "Anthrazit",
+    "klartuerkis": "Klartürkis"
+  },
+  "products": {
+    "panel.S20": { "handle": "s20-pack-of-12-anthracite", "options": { "Farbe": "{color}" } },
+    "panel.S20C": { "handle": "s20c-12er-pack", "options": { "Farbe": "{color}" } },
+    "panel.R2040": { "handle": "r2040-6er-set", "options": { "Farbe": "{color}" } },
+    "panel.R2040C": { "handle": "r2040c-6er-pack", "options": { "Farbe": "{color}" } },
+    "panel.S40": { "handle": "s40-6er-set", "options": { "Farbe": "{color}" } },
+    "panel.S40C": { "handle": "s40c-6er-pack", "options": { "Farbe": "{color}" } },
+    "special.S20": { "handle": "s20-special-24er-pack-inkl-1-verbinder-set", "options": { "Farbe": "{color}" } },
+    "special.R2040": { "handle": "r2040-special-12er-pack-inkl-1-verbinder-set", "options": { "Farbe": "{color}" } },
+    "special.S40": { "handle": "s40-special-12er-pack-inkl-1-verbinder-set", "options": { "Farbe": "{color}" } },
+    "connectorSet": { "handle": "verbinder-set" },
+    "decor.oak.1x1": { "handle": "dekorelement-eiche-universell-einsetzbar", "options": { "Größe": "1" } },
+    "decor.oak.1x2": { "handle": "dekorelement-eiche-universell-einsetzbar", "options": { "Größe": "2" } },
+    "decor.oak.2x2": { "handle": "dekorelement-eiche-universell-einsetzbar", "options": { "Größe": "3" } },
+    "decor.diy.1x1": { "handle": "dekorelement-diy-universell-einsetzbar", "options": { "Größe": "1" } },
+    "decor.diy.1x2": { "handle": "dekorelement-diy-universell-einsetzbar", "options": { "Größe": "2" } },
+    "decor.diy.2x2": { "handle": "dekorelement-diy-universell-einsetzbar", "options": { "Größe": "3" } },
+    "set.S": { "handle": "outdoor-set-s-hochdachkombi", "options": { "Set": "Paneele {color}" } },
+    "set.M": { "handle": "outdoor-set-m-kleinbus", "options": { "Set": "Paneele {color}" } },
+    "set.L": { "handle": "outdoor-set-l-transporter-leichte-nutzfahrzeuge", "options": { "Set": "Paneele {color}" } }
+  }
+}

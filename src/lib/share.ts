@@ -1,0 +1,79 @@
+import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from "lz-string";
+import { catalog } from "../data/catalog";
+import type { Box, ColorId, DecorKind, Rotation, Vehicle } from "../types";
+import type { PresetId } from "../presets";
+import { newId } from "../presets/fill";
+
+export const SHARE_PARAM = "bx";
+
+export interface SharedState {
+  vehicleId: string;
+  custom: Vehicle | null;
+  presets: PresetId[];
+  color: ColorId;
+  boxes: Box[];
+}
+
+const DECOR: DecorKind[] = ["none", "oak", "diy"];
+
+/** Compact, versioned encoding: boxes as [module, x, y, z, rot, flags, decor]. */
+export function encodeShare(s: SharedState) {
+  const payload = {
+    v: 1,
+    veh: s.vehicleId,
+    c: s.custom ? [s.custom.lengthMm, s.custom.widthMm, s.custom.heightMm, s.custom.wheelWidthMm] : undefined,
+    p: s.presets,
+    col: s.color,
+    b: s.boxes.map((b) => [
+      catalog.modules.findIndex((m) => m.id === b.module),
+      b.x,
+      b.y,
+      b.z,
+      b.rot,
+      (b.closed ? 1 : 0) | (b.frontOpen ? 2 : 0),
+      DECOR.indexOf(b.decor),
+    ]),
+  };
+  return compressToEncodedURIComponent(JSON.stringify(payload));
+}
+
+export function decodeShare(code: string, makeCustom: (l: number, w: number, h: number, wheel: number) => Vehicle): SharedState | null {
+  try {
+    const json = decompressFromEncodedURIComponent(code);
+    if (!json) return null;
+    const p = JSON.parse(json);
+    if (p.v !== 1 || !Array.isArray(p.b)) return null;
+    return {
+      vehicleId: String(p.veh),
+      custom: Array.isArray(p.c) ? makeCustom(p.c[0], p.c[1], p.c[2], p.c[3]) : null,
+      presets: Array.isArray(p.p) ? p.p : [],
+      color: p.col ?? "anthrazit",
+      boxes: p.b
+        .filter((r: unknown) => Array.isArray(r) && r.length >= 7 && catalog.modules[r[0] as number])
+        .map((r: number[]) => ({
+          id: newId(),
+          module: catalog.modules[r[0]].id,
+          x: r[1],
+          y: r[2],
+          z: r[3],
+          rot: (r[4] % 4) as Rotation,
+          closed: !!(r[5] & 1),
+          frontOpen: !!(r[5] & 2),
+          decor: DECOR[r[6]] ?? "none",
+        })),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Share link for the current page (also works inside a Shopify page with the embedded widget). */
+export function shareUrl(s: SharedState, base?: string) {
+  const href = base ?? window.location.href;
+  return `${href.split("#")[0]}#${SHARE_PARAM}=${encodeShare(s)}`;
+}
+
+export function readShareFromLocation() {
+  const m = window.location.hash.match(new RegExp(`[#&]${SHARE_PARAM}=([^&]+)`));
+  return m ? m[1] : null;
+}
