@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import type { OrderLine, PriceOf } from "../lib/bom";
 import snapshotJson from "../data/shop-snapshot.json";
-import type { ColorId } from "../types";
+import type { PanelColorId } from "../types";
 import { createAdapter } from ".";
 import { DEFAULT_CONFIG } from "./config";
 import { handlesOf, resolveVariant } from "./productMapping";
@@ -49,7 +49,7 @@ export const useShop = create<ShopState>()((set) => ({
 type ShopView = Pick<ShopState, "config" | "products">;
 
 /** Price for a role in the chosen colour; null = not offered by the shop in this colour. */
-export function priceFor(s: ShopView, color: ColorId): PriceOf {
+export function priceFor(s: ShopView, color: PanelColorId): PriceOf {
   return (role) => resolveVariant(s.config, s.products, role, color)?.price ?? null;
 }
 
@@ -62,7 +62,7 @@ export interface Article {
 }
 
 /** Shop article behind a role: shop title, product link, image of the chosen variant, prices. */
-export function articleFor(s: ShopView, role: string, color: ColorId): Article | null {
+export function articleFor(s: ShopView, role: string, color: PanelColorId): Article | null {
   const mapping = s.config.products[role];
   if (!mapping) return null;
   const product = s.products.get(mapping.handle);
@@ -78,11 +78,11 @@ export function articleFor(s: ShopView, role: string, color: ColorId): Article |
 }
 
 /** Puts the lines into the shop cart and sends the customer there. */
-export async function checkout(lines: OrderLine[], color: ColorId, shareUrl: string) {
+export async function checkout(lines: OrderLine[], color: PanelColorId, shareUrl: string) {
   const s = useShop.getState();
   if (!s.adapter || s.status !== "live") throw new Error("Shop-Anbindung nicht verfügbar");
   const cart = lines.flatMap((l) => {
-    const v = resolveVariant(s.config, s.products, l.role, color);
+    const v = resolveVariant(s.config, s.products, l.role, l.color ?? color);
     return v && l.qty > 0 ? [{ variantId: v.id, quantity: l.qty, properties: { [CONFIG_PROPERTY]: shareUrl } }] : [];
   });
   if (!cart.length) throw new Error("Keine bestellbaren Positionen");

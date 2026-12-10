@@ -1,4 +1,4 @@
-# boxxtool Camper Configurator
+# boxxtool Konfigurator
 
 3D-Konfigurator für den Camper-Ausbau mit boxxtool Outdoor-Paneelen. Ablauf nach Lastenheft in sechs Schritten: Fahrzeug, Vorlage, Bauen, Prüfen, Teilen, Kaufen. Boxen werden im maßstabsgetreuen Laderaum auf einem 20-cm-Raster platziert, die Stückliste besteht nur aus echten Shop-Artikeln und geht mit dem Kurzlink der Konfiguration in den Shopify-Warenkorb.
 
@@ -18,16 +18,17 @@ Befehle: `npm test` (Vitest), `npx tsc -b` (Typprüfung), `npm run build` (App +
 
 | Pfad | Inhalt |
 |---|---|
-| `src/App.tsx` | Kopfzeile mit boxxtool-Logo (`public/brand/boxxtool-logo.png`, weiß, von boxxtool.com, verlinkt auf den Shop, ab Tablet-Breite), den sechs Schritten, Undo/Redo (Schritt 3), Sprachwahl DE/EN, Hinweis-Toast, Start-Tracking, `useCloud()` |
-| `src/store.ts` | Zustand-Store: Schritt, Sprache, Fahrzeug, Vorlage, Boxen, Farbe, abgewählte Zubehörpositionen (`skipped`), Server-Kopie (`cloud`), Undo-Verlauf. Persist-Version 2 |
+| `index.html` | Titel „boxxtool Konfigurator“, Favicon `public/brand/favicon-32.png` und `apple-touch-icon.png` (Shopify-Favicon von boxxtool.com) |
+| `src/App.tsx` | Kopfzeile mit boxxtool-Logo (`public/brand/boxxtool-logo.png`, weiß, von boxxtool.com, verlinkt auf den Shop, ab Tablet-Breite) und dem Zusatz „Konfigurator“ (`app.subtitle`), den sechs Schritten, Undo/Redo (Schritt 3), Sprachwahl DE/EN, Hinweis-Toast, Start-Tracking, `useCloud()` |
+| `src/store.ts` | Zustand-Store: Schritt, Sprache, Fahrzeug, Vorlage, Set-Variante (`setDecor`), Boxen, Farbe, abgewählte Zubehörpositionen (`skipped`), Server-Kopie (`cloud`), Undo-Verlauf. Persist-Version 3 |
 | `src/components/wizard/` | `VehicleStep`, `TemplateStep`, `EditorStep`, `ReviewStep` (inkl. `usePdf`), `ShareStep`, `BuyStep`, `OrderBar` (untere Leiste mit Summe) |
-| `src/components/editor/` | `Palette` (Shop-Paneele, Box-Module, Farbe, Baugruppen), `BoxInspector`, `BomPanel` (Stückliste, Set-Vergleich, Preisquelle), `useOrder` |
+| `src/components/editor/` | `Palette` (Farbe, Box-Module mit `ModuleIcon`, Pack-Hinweis, Baugruppen), `BoxInspector`, `BomPanel` (Stückliste, Set-Vergleich, Preisquelle), `useOrder` |
 | `src/components/three/` | `Scene` (Kamera-Ansichten, Platzieren/Ziehen, Vorschau-Modus), `VehicleModel` (GLB + Laderaum-Schnitt), `VehicleBody` (prozedurale Karosserie), `CargoSpace` (Boden, Radkästen), `BoxModule`, `Measures` (Maßlinien in Schritt 4) |
 | `src/components/useCloud.ts` | Laden von `/k/<id>` bzw. `#bx=`, Autosave, `saveNow()`, `linkNow()` |
-| `src/lib/` | `grid` (Raster, Kollision, Radkästen), `bom` (Stückliste, Packs, Sets), `order` (Bestellung aus Store + Shop), `measure` (Gangbreite, freie Länge, Stehhöhe), `share` (Share-Code), `cloud` (API-Client), `pdf`, `track` (dataLayer) |
+| `src/lib/` | `grid` (Raster, Kollision, Radkästen, Schwerkraft; Boxen, die Trennwand oder Seitenwand berühren, dürfen dort hängen, `onWall`), `bom` (Stückliste, Packs, Sets), `order` (Bestellung aus Store + Shop), `measure` (Gangbreite, freie Länge, Stehhöhe), `share` (Share-Code), `cloud` (API-Client), `pdf`, `track` (dataLayer) |
 | `src/commerce/` | Shop-Anbindung: Storefront-API, Ajax-API, öffentliche JSON-Endpunkte; `shopStore` mit Live-Preisen und Snapshot-Fallback |
 | `src/i18n/` | Sprachdateien `de.ts` (Schlüssel-Referenz) und `en.ts`, `translate`, `useT` |
-| `src/presets/` | Baugruppen Bett, Küche, Highboard, Sideboard, Tisch (Generatoren je Fahrzeug) |
+| `src/presets/` | Baugruppen Bett, Küche, Highboard, Sideboard, Tisch (Generatoren je Fahrzeug); `set.ts` Komplettausbau aus dem Outdoor-Set |
 | `src/data/` | `catalog.json` (Fahrzeuge, Module, Sets, Regeln), `shop-snapshot.json` (letzter Shop-Stand) |
 | `worker/index.ts` | API + Kurzlink-Seite mit Link-Vorschau |
 | `migrations/` | D1-Migrationen |
@@ -41,18 +42,18 @@ Laderaum-Koordinaten in Metern (Raster-Zellen à 20 cm):
 - `y`: vom Laderaumboden nach oben.
 - `z`: quer. **`z = 0` ist die Beifahrerseite mit der Schiebetür**, `z = W` die Fahrerseite.
 
-Öffnungsrichtung einer Box (`rot`): 0 = Schiebetür, 1 = Heck, 2 = Fahrerseite, 3 = Fahrerhaus.
+Front einer Box (`rot`, siehe `countParts`): 0 = zur Fahrerseite (+z), 1 = zum Heck (+x), 2 = zur Schiebetür (−z), 3 = zum Fahrerhaus (−x).
 
 ## Die sechs Schritte
 
 1. **Fahrzeug:** fünf Modelle aus `catalog.json` oder eigene Maße (Länge, Breite, Höhe, Breite zwischen Radkästen). Eigene Maße werden anonym an `/api/custom-vehicles` gemeldet. Tracking `fahrzeug_gewaehlt` bzw. `fahrzeug_eigene_masse`.
-2. **Vorlage:** Komplettausbau (alle passenden Baugruppen plus passendes Outdoor-Set mit Shop-Bild und Preis), einzelne Baugruppen, oder leerer Laderaum. Live-Vorschau in 3D. Tracking `vorlage_geladen`.
-3. **Bauen:** Palette mit den Shop-Paneelen (Bild, Titel, Preis, was ein Pack ergibt, z. B. S20 12er = 2 Boxen 20 × 20 × 20), Box-Modulen mit Zusammensetzung und ca.-Preis, Farbe, Baugruppen einfügen. Inspector je Box: drehen, entfernen, Oberseite gelocht/geschlossen, Front offen/mit Paneel, Dekor. Undo/Redo. Autosave ab hier.
+2. **Vorlage:** Komplettausbau = das Outdoor-Set der Fahrzeugklasse (S/M/L) mit Variantenwahl wie im Shop: Paneele Anthrazit/Hellgrau × Dekor ohne/DIY/Eiche, jeweils mit Variantenbild, Preis und Lieferumfang aus dem Shop. Der Grundriss (`presets/set.ts`, `setBuild`) folgt dem Bildbeispiel im Shop, alle Boxen mit geschlossener Front: Bett aus 40er-Würfeln, bündig an Heck und Fahrerseite, davor 20-cm-Reihen aus Boxen 40 × 40 × 20; Fronten zum Gang. Je Set: S (nach dem Set-Bild im Shop) = Bett wie beim M-Set (2 Würfel + 20-cm-Spalte breit, 4 Würfelreihen + 1 schmale Reihe lang), an der Gangseite vorne ein Würfel, der 20 cm in den Gang ragt (`corner`), dahinter bis zum Bett eine hochkant stehende Box 20 × 40 × 20 (lückenlos, vor dem Würfel bleiben 20 cm bis zur Trennwand frei); keine Küche, das Bett reicht bis 20 cm an die Trennwand; M (nach dem Set-Bild im Shop) = 2 Würfel + eine 20-cm-Spalte aus Boxen 40 × 40 × 20 breit (100 cm), 4 Würfelreihen + 1 schmale Reihe lang (180 cm), an der vorderen Gangecke eine hochkant stehende Box 20 × 40 × 20 (`b24`); Küche direkt vor dem Bett an der Gangseite: Würfel, darauf Box 40 × 20 × 40, darauf Box 40 × 20 × 20 (im Shop-Bild hängt diese seitlich neben der flachen Box, das erlaubt die Schwerkraft-Regel des Konfigurators nicht); L (nach dem Set-Bild im Shop und der Beschreibung von boxxtool, `buildL`) = Bett 3 Würfel breit und 5 Würfel lang an Heck und Fahrerseite; in der Spalte am Fahrerseiten-Radkasten (Ducato): hinter dem Radkasten 1 Box 40 × 40 × 20, neben dem Radkasten nichts, davor 1 Box 40 × 40 × 20 und ganz vorne ein Würfel; Küche an der Trennwand mit Fronten zu den Hecktüren: 2 × 2 Würfel, oben 2 Boxen 40 × 20 × 40, rechts daneben eine Box 40 × 20 × 20 als Hängeschrank; Sideboard auf dem Schiebetür-Radkasten: hochkant stehende Box 20 × 40 × 20 und 3 Boxen 40 × 40 × 20; Highboard: 3 Boxen 40 × 20 × 20 hängend oben an der Fahrerseite über dem Bett. Shop-Angaben je Modul (Paneele S40/R2040/S20, Dekor Gr. 1/2/3): Bett 78/16/2, 0/2/10; Highboard 0/12/6, 2/3/0; Lowboard 6/16/2, 1/2/3; Küche 26/14/2, 1/3/6; gesamt 110/58/12, 4/10/19 (der Shop zählt geteilte Wände offenbar einzeln; der Konfigurator zählt eine gemeinsame Wand nur einmal und kommt im Ducato auf Bett 55/8/0, Küche 22/10/2, Sideboard 6/13/2, Highboard 0/12/4). Reihen neben einem Radkasten verlieren die Spalten, die der Radkasten belegt. Jede Box wird nur gesetzt, wenn der Set-Inhalt reicht (`fitsSet`). Bei Dekor-Varianten liegen die Dekorelemente auf sichtbaren Seiten, höchstens so viele je Größe, wie das Set enthält (S 0/2/6, M 1/4/8, L 4/10/19). Sichtbar ist eine Seite zu den Hecktüren, zur Schiebetür (nicht direkt an der Wand) oder zu mindestens 40 cm freiem Boden; 20-cm-Spalte zur Wand und Radkästen zählen nicht als frei, ein Radkasten direkt vor einer Seite verdeckt sie. Reihenfolge: Fronten zum Heck und zum Gang, dann übrige Fronten (verdeckte Würfel werden zur freien Seite gedreht), dann Seitenflächen in derselben Reihenfolge. Eine Box kann so mehrere Dekorelemente tragen (`Box.decorFaces`, Richtungen wie `rot`; ohne Angabe nur die Front), z. B. beim S-Set die hintere Box der Gangreihe vorne (Gr. 3) und an der Stirnseite zum Heck (Gr. 2) – das Dekor läuft wie im Shop-Bild um das L herum. Die Größe je Seite richtet sich nach deren Fläche (`faceDecorSize`). Im Inspektor wählt man das Dekor und die Seiten (Vorne/Rechts/Hinten/Links relativ zur Front); beim Drehen drehen die Dekor-Seiten mit. L-Set: nicht alle Elemente der Größe 1 (und im Sprinter je eines der Größe 2 und 3) finden eine sichtbare Seite, sie liegen dem Set trotzdem bei. Grifferweiterungen sind nicht im Set und werden beim Laden des Komplettausbaus abgewählt (`skipped`). Bestellt wird dann genau die gewählte Set-Variante. Alternativ einzelne Baugruppen oder leerer Laderaum. Live-Vorschau in 3D. Tracking `vorlage_geladen` (`komplett-M`, `komplett-M-oak` …).
+3. **Bauen:** Palette: Paneelfarbe oben (beim Komplettausbau nur Anthrazit/Hellgrau wählbar, Klartürkis gibt es nicht als Set; Hinweis auf eigene Farben für Boxen 20 × 20 × 20), beim Komplettausbau darunter die Set-Variante Ohne/DIY/Eiche mit Shop-Preis (`changeSetDecor` → `redecorate`: entfernt alle Dekore und legt die der Variante neu auf sichtbare Seiten, bis die Set-Menge je Größe erreicht ist; `appliedKey` wird mitgeführt, damit „Vorlage laden“ den Stand nicht überschreibt; jeder Undo-Schritt speichert Boxen und `appliedKey`, damit „Vorlage laden“ nach einem Rückgängig über das Laden hinaus wieder neu aufbaut), darunter die Box-Module als Kacheln (zwei Spalten) mit isometrischem Icon in der gewählten Farbe (`ModuleIcon`: jede Seite ein gelochtes Paneel, 4 Löcher je 20-cm-Seite, 10 je 40-cm-Seite, gleicher Maßstab für alle Module), Maßen, Zusammensetzung und ca.-Preis (Anteil der Box am Pack). Darunter ein Hinweis mit den Packgrößen und Preisen aus dem Shop (S20 12er, R2040 6er, S40 6er): die Stückliste bestellt ganze Packs und zeigt Reste, eine einzelne Box 20 × 20 × 20 ergibt also ein S20 12er-Pack mit 6 übrigen Paneelen. Module (`c20`, `b42`, `b44s`, `b44f`, `c40`, `b24` = Box 40 × 20 × 20 hochkant; neue Module nur hinten anhängen, der Share-Code speichert den Index), Farbe, Baugruppen einfügen. Inspector je Box: drehen, entfernen, Oberseite gelocht/geschlossen, Front offen/mit Paneel, Dekor. Boxen 20 × 20 × 20 (`c20`, nur aus S20) können eine eigene Farbe bekommen (`Box.color`, `S20_COLORS`): alle 7 Farben des S20 12er-Packs (Anthrazit, Hellgrau, Klartürkis, Transluzent, Märzgrün, Melonengelb, Verkehrsrot). R2040, S40 und alle C-Paneele gibt es im Shop nur in den drei Grundfarben; bei den vier Zusatzfarben ist daher keine geschlossene Oberseite wählbar. In der Stückliste kommen Boxen mit eigener Farbe als eigene S20-Packs in dieser Farbe (`ownColorGroups`, `colorPackLines`, `OrderLine.color`, Warenkorb mit der passenden Variante); Wände zu Boxen anderer Farbe zählen dabei auf beiden Seiten. Verbinder, Griffe und Dekor laufen in der Hauptbestellung mit, das Set deckt nur die Grundfarbe ab. Undo/Redo. Autosave ab hier.
 4. **Prüfen:** Maßlinien in der 3D-Ansicht und Kennzahlen (Gangbreite, freie Länge, Stehhöhe über die größte freie Bodenfläche, Radkästen eingerechnet), Paneel-Zählung, Set-Vergleich, Stückliste mit Artikeln, PDF-Download (Tracking `stueckliste_pdf`).
 5. **Teilen (optional):** „Zum Kauf“ in Schritt 4 springt direkt zu Schritt 6, „Teilen (optional)“ öffnet diesen Schritt. Er steht nicht in der Schrittleiste (dort: Fahrzeug, Vorlage, Bauen, Prüfen, Kaufen; während des Teilens bleibt „Prüfen“ markiert). Fester Kurzlink `/k/<id>` mit Vorschaubild, Kopieren, WhatsApp, E-Mail, Web-Share-API (Tracking `konfiguration_geteilt`). Server nicht erreichbar: selbsttragender `#bx=`-Link.
 6. **Kaufen:** Artikel, vorgeschlagenes Zubehör (Verbinder-Sets, Grifferweiterungen) vorausgewählt und abwählbar, Summe, PDF, „In den Warenkorb“. Jede Warenkorbposition trägt den Kurzlink als Eigenschaft; die Konfiguration wird als „bestellt“ markiert. Tracking `warenkorb_uebergeben`.
 
-Schritte 3 bis 6 sind erst erreichbar, wenn eine Vorlage geladen wurde (`appliedKey`).
+Schritte 3 bis 6 sind erst erreichbar, wenn eine Vorlage geladen wurde (`appliedKey`). Bei gleichem Schlüssel baut „Vorlage laden“ nicht neu, damit eigene Änderungen bleiben. Der Schlüssel des Komplettausbaus enthält `SET_LAYOUT_VERSION` aus `presets/set.ts`; diese Zahl bei jeder Änderung an den Set-Grundrissen erhöhen, sonst sehen Nutzer mit gespeichertem Stand den alten Grundriss.
 
 ## Fahrzeug-Optionen und Öffnungsregel
 
@@ -66,7 +67,8 @@ Fahrzeuge in `catalog.json` (`vehicles[]`): Innenmaße des Laderaums in mm (`len
 | Fiat Ducato L2H2 | 3120 × 1870 × 1932 | 1422 | L |
 | Mercedes Sprinter L2H2 | 3272 × 1787 × 1907 | 1350 | L |
 
-T6.1-Radkasten: `startMm: 1280` (Vorderachse bis Trennwand aus der VW-Maßzeichnung: Überhang vorne 998 mm + Radstand 3000 mm, Hinterachse etwa 1710 mm hinter der Trennwand).
+Caddy: Radkästen auf Wunsch ausgeblendet wie beim T6.1 (`arch.heightMm: 0`, vorher 280 mm). VW nennt 1.230 mm zwischen den Radkästen; im Fahrzeug sind sie flach und hinter der Seitenverkleidung, im Konfigurator steht das S-Set-Bett dadurch bündig an der Fahrerwand. Abgleich Radkasten-Daten gegen die GLB-Modelle (Hinterachse aus den Reifen-Meshes, gleiche Einpassung wie `VehicleModel`): Caddy 1349 mm (Daten 1250), T6.1 1629 (1710), Ducato 1615 (2185, Modell-Radstand nur 2,90 m statt 3,45 m), Sprinter 2393 (2090); Transit nicht messbar (ein einziges Mesh). Die Herstellerdaten (Gesamtlänge, Radstand, Überhänge) ergeben die Werte in Klammern; die Abweichungen liegen an den freien Modellen. Auf Wunsch folgen die Radkästen bei Ducato und Sprinter dem Rad im 3D-Modell (`startMm` Ducato 1165 statt 1735, Sprinter 1918 statt 1615; Mitte = gemessene Modell-Hinterachse), damit Radkasten und Radausschnitt zusammenpassen. Die Planung weicht dort vom echten Fahrzeug ab. Folge im Sprinter-L-Set: ein Dekorelement Gr. 3 findet keine sichtbare Seite mehr (18 von 19). `SET_LAYOUT_VERSION` 7.
+T6.1: Radkästen auf Wunsch ausgeblendet (`arch.heightMm: 0`; `arches()` liefert dann keine Radkästen, weder für Kollision noch Darstellung oder Gangbreite). `startMm: 1280` bleibt für die Hinterachse der prozeduralen Karosserie (Vorderachse bis Trennwand aus der VW-Maßzeichnung: Überhang vorne 998 mm + Radstand 3000 mm, Hinterachse etwa 1710 mm hinter der Trennwand); die echte Höhe wäre 290 mm.
 
 ### 3D-Modelle
 
@@ -89,6 +91,7 @@ Pro Fahrzeug kann in `catalog.json` ein GLB hinterlegt werden (Feld `model`). Oh
 - `cargoSpan`: Anteil der Modelllänge `[Trennwand, Heck-Innenkante]`. Das Modell wird so skaliert und verschoben, dass genau diese Strecke auf `0 … L` fällt (T6.1: Trennwand auf ±5 mm per Raycast geprüft).
 - `normals`: Regex auf Mesh-Namen, deren Normalen neu berechnet werden (flächengewichtet, Knickwinkel 30°, `creasedNormals` in `VehicleModel.tsx`). Behebt Streifen auf der T6-Trennwand.
 - `rearDoors`: Regex auf Mesh-Namen der Hecktüren/Heckleuchten; in den Arbeitsansichten ausgeblendet, in „Außen“ sichtbar.
+- `clearCargo`: Regex auf Mesh-/Materialnamen von Innenraumteilen (Fondsitze, Verkleidung), die innerhalb des Laderaums (`x 0,05 … L − 0,02`, `y 0,03 … H − 0,03`, `z 0,04 … W − 0,04`) nie gezeichnet werden (Shader-Discard, `uClrMin/uClrMax`). Nötig, weil die Sketchfab-Modelle Meshes je Material zusammenfassen und Fondsitze nicht einzeln ausgeblendet werden können. Caddy: `Interior|Black1|lambert1|ChromeTrims|BlackChrome`, Sprinter: `Black1|Black2|Color_|FrontColor`.
 - `paint`: optionale Umfärbung `[Regex, Farbe]`, Farbe = Hex oder `paint|glass|chrome`.
 - Das Modell selbst wird nicht verändert (keine Geometrie-Vereinfachung beim T6.1, 51 benannte Meshes, 3,06 MB).
 
@@ -105,17 +108,17 @@ Aktuelle Modelle (alle CC BY 4.0, Sketchfab; Quelle wird in der 3D-Ansicht verli
 
 | Fahrzeug | Datei | Modell / Autor | Anpassung |
 |---|---|---|---|
-| VW Caddy Cargo Maxi | `vw-caddy.glb` (5,7 MB) | 2022 Volkswagen Caddy / tonielpro520 | Lack bronze → weiß, Kennzeichen neutral |
+| VW Caddy Cargo Maxi | `vw-caddy.glb` (5,7 MB) | 2022 Volkswagen Caddy / tonielpro520 | Lack bronze → weiß, Kennzeichen neutral, Fondsitze per `clearCargo` ausgeblendet |
 | VW T6.1 | `vw-t61.glb` (3,06 MB) | Volkswagen van T6 / IrisProcess | ohne Vereinfachung neu importiert, `cargoSpan`, `normals`, `rearDoors` |
 | Ford Transit Custom | `transit-custom.glb` (1,5 MB) | Ford Transit Custom L2H2 2018 / Nieve5677 | `front: -z` |
 | Fiat Ducato L2H2 | `ducato.glb` (7,5 MB) | FIAT DUCATO VAN 2023 / DR1KING100K | `fit: box` (H1 → H2), komplette Umfärbung |
-| Mercedes Sprinter L2H2 | `sprinter.glb` (2,5 MB) | 2019 Mercedes-Benz Sprinter / tonielpro520 | `fit: box`, `cargoSpan`, `normals: CarPaint`, Fondsitze ausgeblendet |
+| Mercedes Sprinter L2H2 | `sprinter.glb` (2,5 MB) | 2019 Mercedes-Benz Sprinter / tonielpro520 | `fit: box`, `cargoSpan`, `normals: CarPaint`, Fondsitze per `clearCargo` ausgeblendet |
 
 Import: GLB nach `models-download/` (nicht im Git), dann `node scripts/import-vehicle-model.mjs <sketchfab-uid> <name> models-download/<datei>.glb`. Für Modelle mit Regeln auf Mesh-Namen direkt `npx @gltf-transform/cli optimize ... --palette false --join false --flatten false --simplify false`, sonst gehen die Namen verloren.
 
 ## Artikel und Shop-Snapshot
 
-Es werden ausschließlich boxxtool-Outdoor-Artikel aus dem Shop angeboten, jeweils mit Shop-Bild, Titel und Preis (`articleFor(shop, role, color)`). Die Zuordnung Rolle → Shopify-Handle/Optionen steht in `shop.config.json` (`products`, `{color}` = gewählte Farbe Anthrazit/Hellgrau/Klartürkis):
+Es werden ausschließlich boxxtool-Outdoor-Artikel aus dem Shop angeboten, jeweils mit Shop-Bild, Titel und Preis (`articleFor(shop, role, color)`). Die Zuordnung Rolle → Shopify-Handle/Optionen steht in `shop.config.json` (`products`, `{color}` = gewählte Farbe Anthrazit/Hellgrau/Klartürkis bzw. bei Boxen mit eigener Farbe auch Transluzent/Märzgrün/Melonengelb/Verkehrsrot, Werte in `colorValues`):
 
 | Rolle | Artikel |
 |---|---|
@@ -131,7 +134,15 @@ Es werden ausschließlich boxxtool-Outdoor-Artikel aus dem Shop angeboten, jewei
 
 - **Preise:** live aus dem Shop (Storefront-API mit Token, sonst öffentliche `products/<handle>.js`-Daten). Inkl. MwSt., Streichpreise (`compareAtPrice`) werden angezeigt.
 - **Snapshot:** `src/data/shop-snapshot.json` (18 Artikel mit Varianten, Bildern, Preisen, `asOf`-Datum) wird mit `node scripts/sync-shop.mjs` aus dem Shop erzeugt. Er ist Startwert und Fallback, wenn der Shop nicht erreichbar ist (Hinweis „Preise vom …“, Warenkorb gesperrt). Feste Preise im Katalog gibt es nicht mehr.
-- **Set-Vergleich:** Für das zum Fahrzeug passende Set wird „Set + Ergänzung“ gegen „nur Einzelpacks“ gerechnet; das Günstigere ist vorausgewählt („Set verwenden“). Wird nur eine Dekor-Art benutzt, wird auch die Set-Variante mit Dekor verglichen (Umfang laut Shop nicht angegeben, siehe offene Punkte).
+- **Set-Inhalte** (`catalog.json` `sets`, laut Lieferumfang im Shop, Stand 10.12.2026):
+
+| Set | S20 | R2040 | S40 | Verbinder-Sets | Dekor Gr. 1 / 2 / 3 | Preis ohne / DIY / Eiche |
+|---|---|---|---|---|---|---|
+| S (Hochdachkombi) | 12 | 24 | 54 | 9 (144 Verbinder) | 0 / 2 / 6 | 1.799 / 1.899 / 2.199 € |
+| M (Kleinbus) | 12 | 36 | 72 | 11 (176 Verbinder) | 1 / 4 / 8 | 2.399 / 2.599 / 2.799 € |
+| L (Transporter) | 12 | 60 | 114 | 15 (240 Verbinder) | 4 / 10 / 19 | 3.799 / 4.199 / 4.799 € |
+
+- **Set-Vergleich:** Nur das Set der Fahrzeugklasse (`vehicle.setId`) wird betrachtet: „Set + Ergänzung“ gegen „nur Einzelpacks“; das Günstigere ist vorausgewählt („Set verwenden“). Dekor-Varianten werden verglichen, wenn die Konfiguration Eiche- bzw. DIY-Dekor nutzt; die enthaltenen Dekorelemente werden je Größe abgezogen. Beim Komplettausbau wird die gewählte Set-Variante immer angeboten (`wantedSet`), auch wenn Einzelpacks günstiger wären.
 - **Zubehör:** Verbinder-Sets, soweit nicht in Special-Packs/Set enthalten, und Grifferweiterungen erscheinen in Schritt 6 als eigene, abwählbare Positionen (`skipped` im Store).
 
 ## Server-Speicherung, Kurzlink, Autosave
@@ -169,7 +180,7 @@ Binding `DB`, Datenbank `boxxtool-configurator`, Migrationen in `migrations/` (`
 |---|---|---|
 | `id` | TEXT PRIMARY KEY | Kurzlink-ID (8 Zeichen) |
 | `edit_key_hash` | TEXT NOT NULL | SHA-256 (hex) des Edit-Keys |
-| `data` | TEXT NOT NULL | Share-Code der Konfiguration (`encodeShare`, lz-string) |
+| `data` | TEXT NOT NULL | Share-Code der Konfiguration (`encodeShare`, lz-string; Box = `[Modul-Index, x, y, z, rot, Flags, Dekor, eigene Farbe (optional, Index in `OWN_COLOR`, 0 = keine), Dekor-Seiten (optional, Bitmaske über die Richtungen)]`) |
 | `vehicle_id` | TEXT NOT NULL | Fahrzeug-ID aus `catalog.json` oder `custom` |
 | `total_cents` | INTEGER | Summe beim letzten Speichern in Cent |
 | `currency` | TEXT | Währung (z. B. `EUR`) |
@@ -247,5 +258,5 @@ Alle UI-Texte liegen in `src/i18n/de.ts` (Referenz) und `src/i18n/en.ts` (gleich
 
 - Storefront-Zugangsschlüssel für Preise je Markt und Checkout über die Storefront-API (bis dahin öffentliche Shop-Daten, EUR).
 - Bauregeln: maximale Stapelhöhe, „Platte nur auf Blöcken“, freie Türöffnungen, Regel für Griffe und Verbinder (derzeit Verbinder geschätzt, 1 Griff je Box mit geschlossener Front).
-- Inhalt der Set-Varianten mit Dekor (steht nicht in den Shop-Daten).
+- Verbinder-Schätzung: `connectorsPerPanel` = 0,4 ist an den älteren Vorschlägen kalibriert (Bett 304 Paneele / 132 Verbinder). Die Bildbeispiele der Outdoor-Sets im Shop rechnen mit etwa 1,5–1,75 Verbindern je Paneel (M: 106 Paneele / 164 Verbinder, S: 80 / 140). Welche Angabe gilt, muss boxxtool klären.
 - Schräge Seitenwände (T6 in 1,3 m Höhe etwa 12 cm je Seite) – der Laderaum ist als Quader modelliert.

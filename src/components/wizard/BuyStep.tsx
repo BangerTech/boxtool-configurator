@@ -58,7 +58,7 @@ export function BuyStep() {
             <h3 className="text-sm font-semibold text-white">{t("buy.articles")}</h3>
             <ul className="mt-1 divide-y divide-white/5">
               {main.map((l) => (
-                <ArticleRow key={l.role} line={l} order={order} />
+                <ArticleRow key={`${l.role}-${l.color ?? ""}`} line={l} order={order} />
               ))}
               {main.length === 0 && <li className="py-6 text-center text-sm text-neutral-500">{t("bom.empty")}</li>}
             </ul>

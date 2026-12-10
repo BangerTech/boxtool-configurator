@@ -10,7 +10,11 @@
   "colorValues": {
     "hellgrau": "Hellgrau",
     "anthrazit": "Anthrazit",
-    "klartuerkis": "Klartürkis"
+    "klartuerkis": "Klartürkis",
+    "transluzent": "Transluzent",
+    "maerzgruen": "Märzgrün",
+    "melonengelb": "Melonengelb",
+    "verkehrsrot": "Verkehrsrot"
   },
   "products": {
     "panel.S20": { "handle": "s20-pack-of-12-anthracite", "options": { "Farbe": "{color}" } },

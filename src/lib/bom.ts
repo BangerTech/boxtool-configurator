@@ -1,5 +1,5 @@
 import { catalog, getModule } from "../data/catalog";
-import type { Box, ColorId, DecorKind, DecorSize, OutdoorSet, PanelType } from "../types";
+import type { Box, ColorId, DecorKind, DecorSize, OutdoorSet, PanelColorId, PanelType, Rotation, SetDecor, SetId } from "../types";
 import { blockOf } from "./grid";
 
 export const PANEL_TYPES: PanelType[] = ["S20", "R2040", "S40"];
@@ -22,10 +22,21 @@ function panelType(a: number, b: number): PanelType {
   return "S40";
 }
 
+const sizeOfCells = (cells: number): DecorSize => (cells === 1 ? "1x1" : cells === 2 ? "1x2" : "2x2");
+
+/** Decor size of the module's front. */
 export function decorSize(module: string): DecorSize {
   const m = getModule(module);
-  const cells = m.w * m.h;
-  return cells === 1 ? "1x1" : cells === 2 ? "1x2" : "2x2";
+  return sizeOfCells(m.w * m.h);
+}
+
+/** Faces of the box that carry its decor element, as directions (0: +z, 1: +x, 2: -z, 3: -x). */
+export const decorFacesOf = (box: Box): Rotation[] => (box.decor === "none" ? [] : (box.decorFaces ?? [box.rot]));
+
+/** Decor size of one face of the box, `dir` as in `decorFacesOf`. */
+export function faceDecorSize(box: Box, dir: Rotation): DecorSize {
+  const { dx, dy, dz } = blockOf(box);
+  return sizeOfCells((dir % 2 === 0 ? dx : dz) * dy);
 }
 
 /** Decor kinds the shop offers for the front of a module (Asteiche only S20-compatible, i.e. 20 x 20 fronts). */
@@ -60,11 +71,13 @@ export function countParts(boxes: Box[]): Parts {
   const decor: Record<string, number> = {};
   let diy = 0;
   for (const box of boxes) {
-    if (box.decor === "none") continue;
-    const kind = box.decor === "knotty" && decorSize(box.module) !== "1x1" ? "oak" : box.decor;
-    const key = `${kind}.${decorSize(box.module)}`;
-    decor[key] = (decor[key] ?? 0) + 1;
-    if (kind === "diy") diy++;
+    for (const dir of decorFacesOf(box)) {
+      const size = faceDecorSize(box, dir);
+      const kind = box.decor === "knotty" && size !== "1x1" ? "oak" : box.decor;
+      const key = `${kind}.${size}`;
+      decor[key] = (decor[key] ?? 0) + 1;
+      if (kind === "diy") diy++;
+    }
   }
 
   const panelTotal = faces.size;
@@ -83,6 +96,8 @@ export interface OrderLine {
   leftover?: number;
   /** Suggested accessory (connectors, handle extensions), pre-selected and deselectable before checkout. */
   accessory?: boolean;
+  /** Shop colour of this line when it differs from the configuration colour (boxes with an own colour). */
+  color?: PanelColorId;
 }
 
 export type PriceOf = (role: string) => number | null;
@@ -133,48 +148,110 @@ function accessoryLines(parts: Parts, price: PriceOf, connectorSets: number): Or
   return lines;
 }
 
+/**
+ * Boxes with an own colour, grouped by colour: their panels are separate packs in that colour (counted per colour
+ * group, so a wall shared with a box of another colour counts on both sides). Connectors, decor and handles stay
+ * with the main order.
+ */
+export function ownColorGroups(boxes: Box[], color: ColorId) {
+  const main: Box[] = [];
+  const groups = new Map<PanelColorId, Box[]>();
+  for (const b of boxes) {
+    if (!b.color || b.color === color) main.push(b);
+    else groups.set(b.color, [...(groups.get(b.color) ?? []), b]);
+  }
+  return { main, groups };
+}
+
+/** Merges the parts of the own-colour groups into the main parts (connectors, decor, handles, and panel totals). */
+export function mergeParts(main: Parts, extra: Parts[]): Parts {
+  const out: Parts = { ...main, panels: { ...main.panels }, decor: { ...main.decor } };
+  for (const p of extra) {
+    for (const k of Object.keys(p.panels) as PanelKey[]) out.panels[k] += p.panels[k];
+    for (const [k, n] of Object.entries(p.decor)) out.decor[k] = (out.decor[k] ?? 0) + n;
+    out.panelTotal += p.panelTotal;
+    out.connectors += p.connectors;
+    out.grips += p.grips;
+  }
+  return out;
+}
+
+/** Plain packs for the panels of one own-colour group. */
+export function colorPackLines(parts: Parts, price: PriceOf, color: PanelColorId): OrderLine[] {
+  const lines: OrderLine[] = [];
+  for (const t of PANEL_TYPES) {
+    for (const key of [t, `${t}C`] as PanelKey[]) {
+      const need = parts.panels[key];
+      if (!need) continue;
+      const qty = Math.ceil(need / catalog.panels[t].packSize);
+      lines.push({ role: `panel.${key}`, qty, unitPrice: price(`panel.${key}`), need, leftover: qty * catalog.panels[t].packSize - need, color });
+    }
+  }
+  return lines;
+}
+
 export const lineTotal = (lines: OrderLine[]) => lines.reduce((sum, l) => sum + (l.unitPrice ?? 0) * l.qty, 0);
 
 export interface SetOffer {
   set: OutdoorSet;
   /** Shop role of the chosen set variant, e.g. "set.M" or "set.M.oak". */
   role: string;
-  /** The variant "& Dekor …" is assumed to cover the configuration's decor elements of that kind. */
+  /** Decor kind of the variant "& Dekor …"; its elements (`set.decor`) are taken off the configuration's decor. */
   decorIncluded: "oak" | "diy" | null;
   lines: OrderLine[];
   total: number;
+  /** Cheaper than buying single packs. */
+  cheaper: boolean;
+}
+
+export const setRole = (setId: SetId, decor: SetDecor) => (decor === "none" ? `set.${setId}` : `set.${setId}.${decor}`);
+
+/** Set variant plus the extra packs for whatever the set does not cover. */
+export function setOffer(parts: Parts, price: PriceOf, set: OutdoorSet, decor: SetDecor, individualTotal: number): SetOffer | null {
+  const role = setRole(set.id, decor);
+  const setPrice = price(role);
+  if (setPrice == null) return null;
+  const rest: Parts = { ...parts, panels: { ...parts.panels }, decor: { ...parts.decor } };
+  let includedDiy = 0;
+  if (decor !== "none") {
+    for (const size of ["1x1", "1x2", "2x2"] as DecorSize[]) {
+      const key = `${decor}.${size}`;
+      const used = Math.min(rest.decor[key] ?? 0, set.decor[size]);
+      if (!used) continue;
+      if (decor === "diy") includedDiy += used;
+      if (rest.decor[key] === used) delete rest.decor[key];
+      else rest.decor[key] -= used;
+    }
+  }
+  rest.connectors = Math.max(0, parts.connectors - includedDiy * catalog.diyDecorConnectors - set.connectorSets * catalog.connectorSetSize);
+  for (const t of PANEL_TYPES) rest.panels[t] = Math.max(0, parts.panels[t] - set.panels[t]);
+  const lines: OrderLine[] = [{ role, qty: 1, unitPrice: setPrice }, ...packLines(rest, price)];
+  const total = lineTotal(lines);
+  return { set, role, decorIncluded: decor === "none" ? null : decor, lines, total, cheaper: total < individualTotal - 0.005 };
 }
 
 /**
- * Cheapest outdoor set (plus extra packs for whatever the set does not cover), if it beats buying packs.
- * Sets contain perforated panels only and exist in Hellgrau and Anthrazit; when all decor elements are of one
- * kind, the set variant with that decor is compared as well.
+ * Offer for the outdoor set of the vehicle class, if it beats buying packs (or always with `wanted`, i.e. the
+ * customer started from the complete set). Sets exist in Hellgrau and Anthrazit only; variants with decor are
+ * compared when the configuration uses that decor, or forced with `decor`.
  */
-export function bestSetOffer(parts: Parts, price: PriceOf, color: ColorId, individualTotal: number): SetOffer | null {
+export function bestSetOffer(
+  parts: Parts,
+  price: PriceOf,
+  color: ColorId,
+  individualTotal: number,
+  setId: SetId,
+  wanted?: { decor: SetDecor },
+): SetOffer | null {
   if (color === "klartuerkis") return null;
-  const kinds = new Set(Object.keys(parts.decor).map((k) => k.split(".")[0]));
-  const decorKind = kinds.size === 1 && (kinds.has("oak") || kinds.has("diy")) ? ([...kinds][0] as "oak" | "diy") : null;
+  const set = catalog.sets.find((s) => s.id === setId);
+  if (!set) return null;
+  const kinds = Object.keys(parts.decor).map((k) => k.split(".")[0]);
+  const variants: SetDecor[] = wanted ? [wanted.decor] : ["none", ...(["oak", "diy"] as const).filter((d) => kinds.includes(d))];
   let best: SetOffer | null = null;
-  for (const set of catalog.sets) {
-    for (const decorIncluded of decorKind ? [null, decorKind] : [null]) {
-      const role = decorIncluded ? `set.${set.id}.${decorIncluded}` : `set.${set.id}`;
-      const setPrice = price(role);
-      if (setPrice == null) continue;
-      const rest: Parts = {
-        ...parts,
-        panels: { ...parts.panels },
-        decor: decorIncluded ? {} : parts.decor,
-        connectors: Math.max(0, parts.connectors - set.connectorSets * catalog.connectorSetSize),
-      };
-      for (const t of PANEL_TYPES) rest.panels[t] = Math.max(0, parts.panels[t] - set.panels[t]);
-      const lines: OrderLine[] = [{ role, qty: 1, unitPrice: setPrice }, ...packLines(rest, price)];
-      const total = lineTotal(lines);
-      if (total < individualTotal - 0.005 && (!best || total < best.total)) best = { set, role, decorIncluded, lines, total };
-    }
+  for (const decor of variants) {
+    const offer = setOffer(parts, price, set, decor, individualTotal);
+    if (offer && (wanted || offer.cheaper) && (!best || offer.total < best.total)) best = offer;
   }
   return best;
-}
-
-export function setContents(set: OutdoorSet) {
-  return `${set.panels.S20} S20, ${set.panels.R2040} R2040, ${set.panels.S40} S40, ${set.connectorSets} Verbinder-Sets`;
 }

@@ -177,7 +177,7 @@ async function shortLinkPage(req: Request, env: Env, id: string) {
     .first<{ vehicle_id: string; has_preview: number }>();
   if (!row) return page;
   const title = "Mein boxxtool-Camper-Ausbau";
-  const description = "Konfiguration im boxxtool Camper-Konfigurator ansehen, anpassen und bestellen.";
+  const description = "Konfiguration im boxxtool Konfigurator ansehen, anpassen und bestellen.";
   const tags = [
     `<meta property="og:type" content="website">`,
     `<meta property="og:title" content="${escapeAttr(title)}">`,

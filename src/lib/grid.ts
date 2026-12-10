@@ -30,9 +30,10 @@ export function blockOf(b: Pick<Box, "module" | "rot" | "x" | "y" | "z">): Block
   return { x: b.x, y: b.y, z: b.z, ...dims(b.module, b.rot) };
 }
 
-/** Both wheel arches as mm boxes (x0..x1 along, z0..z1 across, height h). */
+/** Both wheel arches as mm boxes (x0..x1 along, z0..z1 across, height h); none when `arch.heightMm` is 0. */
 export function arches(v: Vehicle) {
   const protrude = Math.max(0, (v.widthMm - v.wheelWidthMm) / 2);
+  if (v.arch.heightMm <= 0 || protrude <= 0) return [];
   const x0 = v.arch.startMm;
   const x1 = v.arch.startMm + v.arch.lengthMm;
   return [
@@ -71,12 +72,18 @@ export function dropHeight(v: Vehicle, others: Block[], b: Block) {
   return y;
 }
 
+/** Touches the bulkhead or a side wall, so it can hang there (wall cabinet on airline rails) instead of resting. */
+export function onWall(v: Vehicle, b: Block) {
+  return b.x === 0 || b.z === 0 || b.z + b.dz === gridSize(v).nz;
+}
+
 export function problemOf(v: Vehicle, others: Block[], b: Block): Problem | null {
   const { nx, ny, nz } = gridSize(v);
   if (b.x < 0 || b.z < 0 || b.y < 0 || b.x + b.dx > nx || b.z + b.dz > nz || b.y + b.dy > ny) return "outside";
   if (others.some((o) => blocksOverlap(o, b))) return "collision";
   if (archUnder(v, b).some((a) => b.y * GRID < a.h)) return "arch";
-  if (b.y !== restHeight(v, others, b)) return "floating";
+  const rest = restHeight(v, others, b);
+  if (b.y !== rest && !(b.y > rest && onWall(v, b))) return "floating";
   return null;
 }
 
@@ -95,8 +102,8 @@ export function snapToCell(v: Vehicle, mmX: number, mmZ: number, dx: number, dz:
 }
 
 /**
- * Applies gravity to all boxes: lower boxes settle first, every box drops onto the highest support under it.
- * Keeps ids and order stable.
+ * Applies gravity to all boxes: lower boxes settle first, every box drops onto the highest support under it;
+ * boxes hanging on a wall stay where they are. Keeps ids and order stable.
  */
 export function settle(v: Vehicle, boxes: Box[]): Box[] {
   const order = boxes.map((b, i) => ({ b, i })).sort((a, c) => a.b.y - c.b.y || a.i - c.i);
@@ -104,7 +111,8 @@ export function settle(v: Vehicle, boxes: Box[]): Box[] {
   const result = [...boxes];
   for (const { b, i } of order) {
     const block = blockOf(b);
-    const y = dropHeight(v, placed, block);
+    const drop = dropHeight(v, placed, block);
+    const y = b.y > drop && onWall(v, block) ? b.y : drop;
     placed.push({ ...block, y });
     result[i] = y === b.y ? b : { ...b, y };
   }

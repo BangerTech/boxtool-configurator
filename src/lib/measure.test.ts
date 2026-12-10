@@ -6,11 +6,15 @@ import { measureAisle } from "./measure";
 const t6 = getVehicle("vw-t61-kr");
 
 describe("measureAisle", () => {
-  it("reports the manufacturer's free length and the width between the arches for an empty cargo space", () => {
+  it("reports the manufacturer's free length and the full width for an empty cargo space without arches", () => {
     const a = measureAisle(t6, [])!;
     expect(a.lengthMm).toBe(2572);
-    expect(a.widthMm).toBe(1244);
+    expect(a.widthMm).toBe(1700);
     expect(a.headroomMm).toBe(1410);
+  });
+
+  it("reports the width between the arches when the vehicle has them", () => {
+    expect(measureAisle(getVehicle("ford-transit-custom-l1h1"), [])!.widthMm).toBe(1392);
   });
 
   it("narrows the aisle next to a kitchen and shortens it in front of the bed", () => {

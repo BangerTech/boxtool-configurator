@@ -41,7 +41,7 @@ export function usePdf() {
         parts: order.parts,
         rows: order.lines.map((l) => ({
           qty: l.qty,
-          title: order.article(l.role)?.title ?? l.role,
+          title: order.article(l.role, l.color)?.title ?? l.role,
           detail: lineDetail(l, order, t),
           unit: l.unitPrice == null ? "–" : order.fmt(l.unitPrice),
           sum: l.unitPrice == null ? t("bom.unavailable") : order.fmt(l.unitPrice * l.qty),
@@ -118,7 +118,7 @@ export function ReviewStep() {
           <SetOfferBox order={order} />
           <ul className="divide-y divide-white/5">
             {order.all.map((l) => (
-              <ArticleRow key={l.role} line={l} order={order} />
+              <ArticleRow key={`${l.role}-${l.color ?? ""}`} line={l} order={order} />
             ))}
             {order.all.length === 0 && <li className="py-6 text-center text-sm text-neutral-500">{t("bom.empty")}</li>}
           </ul>

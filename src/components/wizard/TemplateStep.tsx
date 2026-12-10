@@ -1,12 +1,22 @@
 import { Suspense, lazy, useMemo, type ReactNode } from "react";
 import { articleFor, thumb, useShop, formatPrice } from "../../commerce/shopStore";
+import { COLORS } from "../../data/catalog";
 import { LOCALE } from "../../i18n";
 import { useT } from "../../i18n/useT";
-import { countParts } from "../../lib/bom";
-import { applyPresets, PRESETS, presetFits, proposalFor } from "../../presets";
-import { completeBuild, keyOf, useStore, vehicleOf, type Template } from "../../store";
+import { countParts, setRole } from "../../lib/bom";
+import { PRESETS, presetFits, proposalFor } from "../../presets";
+import { setOf } from "../../presets/set";
+import { keyOf, templateBoxes, useStore, vehicleOf, type Template } from "../../store";
+import type { SetDecor } from "../../types";
+import { setContentsText } from "../editor/BomPanel";
 import { Badge, Card } from "./VehicleStep";
 import { StepFooter } from "./StepFooter";
+
+const SET_DECOR: { id: SetDecor; key: "template.setDecorNone" | "template.setDecorDiy" | "template.setDecorOak" }[] = [
+  { id: "none", key: "template.setDecorNone" },
+  { id: "diy", key: "template.setDecorDiy" },
+  { id: "oak", key: "template.setDecorOak" },
+];
 
 const Scene = lazy(() => import("../three/Scene"));
 
@@ -15,14 +25,15 @@ export function TemplateStep() {
   const t = useT();
   const state = useStore();
   const shop = useShop();
-  const { presets, template, color, lang } = state;
-  const { togglePreset, setTemplate, applySelection, setStep } = useStore.getState();
+  const { presets, template, color, lang, setDecor } = state;
+  const { togglePreset, setTemplate, setSetDecor, setColor, applySelection, setStep } = useStore.getState();
   const vehicle = vehicleOf(state);
-  const preview = useMemo(() => applyPresets(vehicle, presets), [vehicle, presets]);
+  const preview = useMemo(() => templateBoxes(vehicle, { template, presets, setDecor }), [vehicle, template, presets, setDecor]);
   const parts = useMemo(() => countParts(preview.boxes), [preview]);
-  const set = articleFor(shop, `set.${vehicle.setId}`, color === "klartuerkis" ? "anthrazit" : color);
+  const outdoorSet = setOf(vehicle);
+  const setColorId = color === "klartuerkis" ? "anthrazit" : color;
+  const set = articleFor(shop, setRole(vehicle.setId, setDecor), setColorId);
   const fmt = (n: number) => formatPrice(n, shop.currency, LOCALE[lang]);
-  const complete = completeBuild(vehicle);
 
   const next = () => {
     const s = useStore.getState();
@@ -63,12 +74,41 @@ export function TemplateStep() {
                 "complete",
                 t("template.complete"),
                 <>
-                  <p>{t("template.completeBody", { list: complete.map((p) => t(`preset.${p}.label`)).join(", ") })}</p>
                   {set && (
-                    <p className="mt-2 text-xs text-neutral-300">
-                      {t("template.completeSet", { set: set.title })}
-                      {set.price != null && <span className="ml-1 font-medium text-white">{fmt(set.price)}</span>}
+                    <p className="flex flex-wrap items-baseline gap-x-2 text-sm font-medium text-neutral-100">
+                      {set.title}
+                      {set.price != null && <span className="text-white">{fmt(set.price)}</span>}
                     </p>
+                  )}
+                  <p className="mt-1">{t("template.completeBody", { set: set?.title ?? outdoorSet.label })}</p>
+                  <p className="mt-2 text-xs text-neutral-300">{t("template.completeSet", { contents: setContentsText(outdoorSet, setDecor !== "none", t) })}</p>
+                  {template === "complete" && (
+                    <div className="mt-3 space-y-2" onClick={(e) => e.stopPropagation()}>
+                      <Choice label={t("template.setColor")}>
+                        {COLORS.filter((c) => c.inSets).map((c) => (
+                          <Pill key={c.id} active={setColorId === c.id} onClick={() => setColor(c.id)}>
+                            <span className="h-3 w-3 rounded-full border border-white/30" style={{ background: c.hex }} />
+                            {c.label}
+                          </Pill>
+                        ))}
+                      </Choice>
+                      <Choice label={t("template.setDecor")}>
+                        {SET_DECOR.map((d) => {
+                          const price = articleFor(shop, setRole(vehicle.setId, d.id), setColorId)?.price;
+                          return (
+                            <Pill key={d.id} active={setDecor === d.id} onClick={() => setSetDecor(d.id)}>
+                              {t(d.key)}
+                              {price != null && <span className="tabular-nums opacity-70">{fmt(price)}</span>}
+                            </Pill>
+                          );
+                        })}
+                      </Choice>
+                      {set && (
+                        <a href={set.url} target="_blank" rel="noopener noreferrer" className="inline-block text-xs text-accent underline">
+                          {t("template.setShop")}
+                        </a>
+                      )}
+                    </div>
                   )}
                 </>,
                 set?.image,
@@ -132,8 +172,32 @@ export function TemplateStep() {
           </aside>
         </div>
       </div>
-      <StepFooter back={{ label: t("common.back"), onClick: () => setStep(1) }} next={{ label: presets.length ? t("template.next") : t("template.nextEmpty"), onClick: next }} />
+      <StepFooter back={{ label: t("common.back"), onClick: () => setStep(1) }} next={{ label: preview.boxes.length ? t("template.next") : t("template.nextEmpty"), onClick: next }} />
     </>
+  );
+}
+
+function Choice({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span className="w-14 shrink-0 text-xs text-neutral-500">{label}</span>
+      {children}
+    </div>
+  );
+}
+
+function Pill({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs ${
+        active ? "border-accent bg-accent/15 text-white" : "border-white/10 text-neutral-300 hover:border-white/25"
+      }`}
+    >
+      {children}
+    </button>
   );
 }
 

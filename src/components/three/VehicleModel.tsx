@@ -32,6 +32,9 @@ interface CutUniforms {
   /** Each opening is a box cut out of the model; min.x > max.x closes it. */
   uBxMin: { value: THREE.Vector3[] };
   uBxMax: { value: THREE.Vector3[] };
+  /** Cargo volume; materials matched by `clearCargo` (rear seats, trim) never show inside it. */
+  uClrMin: { value: THREE.Vector3 };
+  uClrMax: { value: THREE.Vector3 };
 }
 
 const VERTEX_HEAD = /* glsl */ `
@@ -48,6 +51,8 @@ vBxPos = (uBxInv * modelMatrix * bxPos).xyz;
 const FRAGMENT_HEAD = /* glsl */ `
 uniform vec3 uBxMin[${OPENINGS}];
 uniform vec3 uBxMax[${OPENINGS}];
+uniform vec3 uClrMin;
+uniform vec3 uClrMax;
 varying vec3 vBxPos;
 `;
 const FRAGMENT_CUT = /* glsl */ `
@@ -55,16 +60,19 @@ for (int i = 0; i < ${OPENINGS}; i++) {
   if (all(greaterThan(vBxPos, uBxMin[i])) && all(lessThan(vBxPos, uBxMax[i]))) discard;
 }
 `;
+const FRAGMENT_CLEAR = /* glsl */ `
+if (all(greaterThan(vBxPos, uClrMin)) && all(lessThan(vBxPos, uClrMax))) discard;
+`;
 
 /** Double-sided so the inside of the walls is visible through the opening (and flipped triangles don't leave holes). */
-function withCargoCut<M extends THREE.Material>(m: M, uniforms: CutUniforms): M {
+function withCargoCut<M extends THREE.Material>(m: M, uniforms: CutUniforms, clear = false): M {
   m.side = THREE.DoubleSide;
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = VERTEX_HEAD + shader.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>\n${VERTEX_BODY}`);
-    shader.fragmentShader = FRAGMENT_HEAD + shader.fragmentShader.replace("void main() {", `void main() {\n${FRAGMENT_CUT}`);
+    shader.fragmentShader = FRAGMENT_HEAD + shader.fragmentShader.replace("void main() {", `void main() {\n${FRAGMENT_CUT}${clear ? FRAGMENT_CLEAR : ""}`);
   };
-  m.customProgramCacheKey = () => "bx-cargo-openings";
+  m.customProgramCacheKey = () => (clear ? "bx-cargo-openings-clear" : "bx-cargo-openings");
   return m;
 }
 
@@ -188,9 +196,13 @@ export function VehicleModel({ vehicle: v, model, cutaway }: Props) {
       uBxInv: { value: new THREE.Matrix4() },
       uBxMin: { value: Array.from({ length: OPENINGS }, () => new THREE.Vector3(1, 0, 0)) },
       uBxMax: { value: Array.from({ length: OPENINGS }, () => new THREE.Vector3()) },
+      uClrMin: { value: new THREE.Vector3(1, 0, 0) },
+      uClrMax: { value: new THREE.Vector3() },
     }),
     [],
   );
+  uniforms.uClrMin.value.set(0.05, 0.03, 0.04);
+  uniforms.uClrMax.value.set(L - 0.02, H - 0.03, W - 0.04);
 
   const { solid, rearDoors, transform, floor } = useMemo(() => {
     const solid = scene.clone(true);
@@ -198,6 +210,7 @@ export function VehicleModel({ vehicle: v, model, cutaway }: Props) {
     const rules = (model.paint ?? []).map(([pattern, colour]) => ({ re: new RegExp(pattern, "i"), material: withCargoCut(paintMaterial(colour), uniforms) }));
     const normals = model.normals ? new RegExp(model.normals, "i") : null;
     const doors = model.rearDoors ? new RegExp(model.rearDoors, "i") : null;
+    const clear = model.clearCargo ? new RegExp(model.clearCargo, "i") : null;
     const rearDoors: THREE.Mesh[] = [];
     solid.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;
@@ -213,7 +226,7 @@ export function VehicleModel({ vehicle: v, model, cutaway }: Props) {
       const swap = (m: THREE.Material) => {
         let c = materials.get(m);
         if (!c) {
-          c = withCargoCut(m.clone(), uniforms);
+          c = withCargoCut(m.clone(), uniforms, !!clear?.test(`${name}/${m.name ?? ""}`));
           materials.set(m, c);
         }
         return c;
@@ -254,7 +267,7 @@ export function VehicleModel({ vehicle: v, model, cutaway }: Props) {
     const floor = measureFloor(probe, L, W);
     turn.remove(solid);
     return { solid, rearDoors, transform, floor };
-  }, [scene, uniforms, model.front, model.fit, model.cargoSpan, model.normals, model.rearDoors, model.paint, b.lengthMm, b.heightMm, b.cabMm, b.floorMm, L, W]);
+  }, [scene, uniforms, model.front, model.fit, model.cargoSpan, model.normals, model.rearDoors, model.clearCargo, model.paint, b.lengthMm, b.heightMm, b.cabMm, b.floorMm, L, W]);
 
   const root = useRef<THREE.Group>(null);
   const cam = useMemo(() => new THREE.Vector3(), []);

@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import { Environment, Lightformer, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
-import { COLORS, GRID, bodyOf } from "../../data/catalog";
+import { COLORS, GRID, bodyOf, colorHex as boxColorHex } from "../../data/catalog";
 import { blockOf, validateAll } from "../../lib/grid";
 import { useStore, vehicleOf } from "../../store";
 import type { Box, Vehicle } from "../../types";
@@ -195,7 +195,7 @@ export default function Scene({ preview, review }: { preview?: Box[]; review?: b
             <BoxModule
               key={b.id}
               box={b}
-              colorHex={colorHex}
+              colorHex={b.color ? boxColorHex(b.color) : colorHex}
               selected={editable && b.id === selectedId}
               invalid={invalid.has(b.id)}
               onPointerMove={editable ? onToolMove : undefined}

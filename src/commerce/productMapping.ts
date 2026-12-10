@@ -1,4 +1,4 @@
-import type { ColorId } from "../types";
+import type { PanelColorId } from "../types";
 import type { ShopConfig, ShopProduct, ShopVariant } from "./types";
 
 export function handlesOf(config: ShopConfig) {
@@ -6,7 +6,7 @@ export function handlesOf(config: ShopConfig) {
 }
 
 /** The variant for a role in the chosen colour, or null if the shop does not offer it. */
-export function resolveVariant(config: ShopConfig, products: Map<string, ShopProduct>, role: string, color: ColorId): ShopVariant | null {
+export function resolveVariant(config: ShopConfig, products: Map<string, ShopProduct>, role: string, color: PanelColorId): ShopVariant | null {
   const mapping = config.products[role];
   if (!mapping) return null;
   const product = products.get(mapping.handle);

@@ -30,24 +30,24 @@ export function fillRegion(v: Vehicle, existing: Box[], region: Block, opts: Fil
       for (let z = region.z; z < region.z + region.dz; z++) {
         if (occupied.some((o) => x >= o.x && x < o.x + o.dx && y >= o.y && y < o.y + o.dy && z >= o.z && z < o.z + o.dz)) continue;
         for (const module of modules) {
+          const make = (rot: Rotation): Box => ({
+            id: newId(),
+            module,
+            x,
+            y,
+            z,
+            rot,
+            closed: !!opts.topClosed && y + dims(module, rot).dy === top,
+            frontOpen: opts.frontOpen ?? true,
+            decor: opts.decor ?? "none",
+          });
           const fit = rots.find((rot) => {
             const d = dims(module, rot);
             if (x + d.dx > region.x + region.dx || y + d.dy > top || z + d.dz > region.z + region.dz) return false;
             return problemOf(v, occupied, { x, y, z, ...d }) === null;
           });
           if (fit === undefined) continue;
-          const d = dims(module, fit);
-          const box: Box = {
-            id: newId(),
-            module,
-            x,
-            y,
-            z,
-            rot: fit,
-            closed: !!opts.topClosed && y + d.dy === top,
-            frontOpen: opts.frontOpen ?? true,
-            decor: opts.decor ?? "none",
-          };
+          const box = make(fit);
           placed.push(box);
           occupied.push(blockOf(box));
           break;

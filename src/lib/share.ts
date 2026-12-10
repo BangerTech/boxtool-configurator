@@ -1,6 +1,6 @@
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from "lz-string";
 import { catalog } from "../data/catalog";
-import type { Box, ColorId, DecorKind, Rotation, Vehicle } from "../types";
+import type { Box, ColorId, DecorKind, PanelColorId, Rotation, Vehicle } from "../types";
 import type { PresetId } from "../presets";
 import { newId } from "../presets/fill";
 
@@ -16,8 +16,13 @@ export interface SharedState {
 
 /** Index = code in the link; append only, so old links keep their meaning. */
 const DECOR: DecorKind[] = ["none", "oak", "diy", "knotty"];
+/** Own box colour, index 0 = configuration colour; append only. */
+const OWN_COLOR: (PanelColorId | undefined)[] = [undefined, "hellgrau", "anthrazit", "klartuerkis", "transluzent", "maerzgruen", "melonengelb", "verkehrsrot"];
 
-/** Compact, versioned encoding: boxes as [module, x, y, z, rot, flags, decor]. */
+/**
+ * Compact, versioned encoding: boxes as [module, x, y, z, rot, flags, decor, own colour, decor faces], the last two
+ * optional; decor faces as bit mask over the directions (bit n = direction n).
+ */
 export function encodeShare(s: SharedState) {
   const payload = {
     v: 1,
@@ -25,15 +30,20 @@ export function encodeShare(s: SharedState) {
     c: s.custom ? [s.custom.lengthMm, s.custom.widthMm, s.custom.heightMm, s.custom.wheelWidthMm] : undefined,
     p: s.presets,
     col: s.color,
-    b: s.boxes.map((b) => [
-      catalog.modules.findIndex((m) => m.id === b.module),
-      b.x,
-      b.y,
-      b.z,
-      b.rot,
-      (b.closed ? 1 : 0) | (b.frontOpen ? 2 : 0),
-      DECOR.indexOf(b.decor),
-    ]),
+    b: s.boxes.map((b) => {
+      const row = [
+        catalog.modules.findIndex((m) => m.id === b.module),
+        b.x,
+        b.y,
+        b.z,
+        b.rot,
+        (b.closed ? 1 : 0) | (b.frontOpen ? 2 : 0),
+        DECOR.indexOf(b.decor),
+      ];
+      const color = b.color ? OWN_COLOR.indexOf(b.color) : 0;
+      if (b.decorFaces) return [...row, color, b.decorFaces.reduce<number>((m, f) => m | (1 << f), 0)];
+      return color ? [...row, color] : row;
+    }),
   };
   return compressToEncodedURIComponent(JSON.stringify(payload));
 }
@@ -61,6 +71,8 @@ export function decodeShare(code: string, makeCustom: (l: number, w: number, h: 
           closed: !!(r[5] & 1),
           frontOpen: !!(r[5] & 2),
           decor: DECOR[r[6]] ?? "none",
+          ...(OWN_COLOR[r[7]] ? { color: OWN_COLOR[r[7]] } : {}),
+          ...(r[8] ? { decorFaces: ([0, 1, 2, 3] as Rotation[]).filter((f) => r[8] & (1 << f)) } : {}),
         })),
     };
   } catch {

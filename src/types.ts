@@ -1,4 +1,6 @@
 export type ColorId = "hellgrau" | "anthrazit" | "klartuerkis";
+/** Colours of single panels; the S20 pack also comes in the four extra colours, all other panels only in `ColorId`. */
+export type PanelColorId = ColorId | "transluzent" | "maerzgruen" | "melonengelb" | "verkehrsrot";
 export type PanelType = "S20" | "R2040" | "S40";
 export type SetId = "S" | "M" | "L";
 /** Decor element on the front; "knotty" (Asteiche) exists only for S20 fronts (1 x 1 cell). */
@@ -53,6 +55,8 @@ export interface VehicleModelRef {
   normals?: string;
   /** Regex (node/mesh/material name) of the rear door / tailgate parts, hidden in the work views to look in from behind. */
   rearDoors?: string;
+  /** Regex (node/mesh/material name) of interior parts that are never drawn inside the cargo volume, e.g. rear seats. */
+  clearCargo?: string;
   /**
    * Material overrides: [regex on node/mesh/material name, colour]. First match wins.
    * Colour is a hex value or one of "paint", "glass", "chrome".
@@ -105,6 +109,10 @@ export interface Box {
   closed: boolean;
   frontOpen: boolean;
   decor: DecorKind;
+  /** Faces (as directions, like `rot`) that carry the decor element; without it only the front does. */
+  decorFaces?: Rotation[];
+  /** Own panel colour instead of the configuration colour; only for boxes made of S20 panels only (`c20`). */
+  color?: PanelColorId;
 }
 
 export interface OutdoorSet {
@@ -112,8 +120,12 @@ export interface OutdoorSet {
   label: string;
   panels: Record<PanelType, number>;
   connectorSets: number;
-  note?: string;
+  /** Decor elements of the "& Dekor Eiche / DIY" variants per front size (shop: Größe 1 / 2 / 3). */
+  decor: Record<DecorSize, number>;
 }
+
+/** Variant of an outdoor set: perforated panels only, or with oak / DIY decor elements. */
+export type SetDecor = "none" | "oak" | "diy";
 
 export interface ProposalReference {
   module: string;

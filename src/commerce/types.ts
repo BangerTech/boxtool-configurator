@@ -1,4 +1,4 @@
-import type { ColorId } from "../types";
+import type { PanelColorId } from "../types";
 
 export interface ProductMapping {
   handle: string;
@@ -17,7 +17,7 @@ export interface ShopConfig {
   shareBaseUrl: string;
   /** Configurator host serving `/api` and `/k`; empty = the asset base (same host as the app or embed script). */
   apiBase: string;
-  colorValues: Record<ColorId, string>;
+  colorValues: Record<PanelColorId, string>;
   /** Role (e.g. "panel.S40C", "decor.oak.2x2", "set.M") -> shop product. */
   products: Record<string, ProductMapping>;
 }

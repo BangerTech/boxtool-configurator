@@ -4,7 +4,7 @@ import { customVehicle } from "../data/catalog";
 import { apiRoot, loadConfig, previewOf, saveConfig, shortLink } from "../lib/cloud";
 import { buildOrder } from "../lib/order";
 import { decodeShare, encodeShare, readCloudIdFromLocation, readShareFromLocation, shareUrl } from "../lib/share";
-import { useStore } from "../store";
+import { setChoiceOf, useStore } from "../store";
 import { sceneCanvas, scenePreview } from "./three/sceneCanvas";
 
 const AUTOSAVE_MS = 2000;
@@ -28,7 +28,7 @@ export function saveNow(): Promise<string | null> {
     const data = codeOf(s);
     if (s.cloud && s.cloud.saved === data) return s.cloud.id;
     scenePreview.current = previewOf(sceneCanvas.current) ?? scenePreview.current;
-    const order = buildOrder(s, shop);
+    const order = buildOrder({ ...s, ...setChoiceOf(s) }, shop);
     try {
       const id = await saveConfig(shop.config, s.cloud?.id ?? null, {
         data,

@@ -6,14 +6,21 @@ import { blockOf, dims, dropHeight, problemOf, clampToFloor, gridSize, settle } 
 import { track } from "./lib/track";
 import { applyPresets, getPreset, type PresetId } from "./presets";
 import { newId } from "./presets/fill";
+import { redecorate, SET_LAYOUT_VERSION, setBuild } from "./presets/set";
 import type { SharedState } from "./lib/share";
-import type { Box, ColorId, Rotation, Vehicle } from "./types";
+import type { Box, ColorId, Rotation, SetDecor, Vehicle } from "./types";
 
 /** Fahrzeug, Vorlage, Bauen, Prüfen, Teilen, Kaufen. */
 export type Step = 1 | 2 | 3 | 4 | 5 | 6;
 /** Starting point chosen in step 2: complete build matching the outdoor set, single assemblies, or an empty cargo space. */
 export type Template = "complete" | "groups" | "empty";
-type BoxPatch = Partial<Pick<Box, "closed" | "frontOpen" | "decor">>;
+/** Undo step: the boxes and the template they were generated from, so "load template" rebuilds after an undo past it. */
+interface Snapshot {
+  boxes: Box[];
+  appliedKey: string | null;
+}
+
+type BoxPatch = Partial<Pick<Box, "closed" | "frontOpen" | "decor" | "decorFaces" | "color">>;
 
 /** Server copy of the configuration (fixed short link). */
 export interface CloudRef {
@@ -29,6 +36,8 @@ interface Store {
   custom: Vehicle | null;
   template: Template;
   presets: PresetId[];
+  /** Variant of the outdoor set for the complete build (with the colour: the shop variant "Paneele {color} …"). */
+  setDecor: SetDecor;
   color: ColorId;
   boxes: Box[];
   /** Vehicle + presets the current boxes were generated from; regenerate only when this changes. */
@@ -37,8 +46,8 @@ interface Store {
   /** Module chosen in the palette; the next click on the floor places it. */
   tool: string | null;
   toolRot: Rotation;
-  past: Box[][];
-  future: Box[][];
+  past: Snapshot[];
+  future: Snapshot[];
   notice: string | null;
   /** Use the recommended outdoor set in the order when it is cheaper. */
   preferSet: boolean;
@@ -55,6 +64,9 @@ interface Store {
   setCustom(lengthMm: number, widthMm: number, heightMm: number, wheelWidthMm?: number): void;
   setTemplate(t: Template): void;
   togglePreset(id: PresetId): void;
+  setSetDecor(decor: SetDecor): void;
+  /** In the editor: switch the complete build to another set variant and redo the decor on the current boxes. */
+  changeSetDecor(decor: SetDecor): void;
   applySelection(): void;
   insertPreset(id: PresetId): void;
   setColor(color: ColorId): void;
@@ -80,18 +92,20 @@ interface Store {
 }
 
 export const vehicleOf = (s: Pick<Store, "vehicleId" | "custom">) => getVehicle(s.vehicleId, s.custom);
-export const keyOf = (s: Pick<Store, "vehicleId" | "custom" | "presets">) =>
-  `${s.vehicleId}:${s.custom ? `${s.custom.lengthMm}x${s.custom.widthMm}x${s.custom.heightMm}` : ""}|${[...s.presets].sort().join(",")}`;
+export const keyOf = (s: Pick<Store, "vehicleId" | "custom" | "presets"> & Partial<Pick<Store, "template" | "setDecor">>) =>
+  `${s.vehicleId}:${s.custom ? `${s.custom.lengthMm}x${s.custom.widthMm}x${s.custom.heightMm}` : ""}|${
+    s.template === "complete" ? `set${SET_LAYOUT_VERSION}-${s.setDecor ?? "none"}` : [...s.presets].sort().join(",")
+  }`;
 
-/** Assemblies of the complete build per vehicle class (the boxxtool proposals behind the outdoor sets). */
-export function completeBuild(v: Vehicle): PresetId[] {
-  if (v.category === "hochdachkombi") return ["bed", "table"];
-  const all: PresetId[] = ["bed", "kitchen", "highboard", "sideboard"];
-  for (let n = all.length; n > 0; n--) {
-    const pick = all.slice(0, n);
-    if (!applyPresets(v, pick).failed.length) return pick;
-  }
-  return [];
+/** Order inputs that depend on vehicle and template: set of the vehicle class, set variant of the complete build. */
+export const setChoiceOf = (s: Pick<Store, "vehicleId" | "custom" | "template" | "setDecor">) => ({
+  setId: vehicleOf(s).setId,
+  wantedSet: s.template === "complete" ? { decor: s.setDecor } : null,
+});
+
+/** Boxes of the chosen template: the outdoor set build, or the selected assemblies. */
+export function templateBoxes(v: Vehicle, s: Pick<Store, "template" | "presets" | "setDecor">) {
+  return s.template === "complete" ? { boxes: setBuild(v, s.setDecor), failed: [] as PresetId[] } : applyPresets(v, s.presets);
 }
 
 export const useStore = create<Store>()(
@@ -99,8 +113,8 @@ export const useStore = create<Store>()(
     (set, get) => {
       const t = (key: Key, vars?: Vars) => translate(get().lang, key, vars);
       const commit = (boxes: Box[], extra: Partial<Store> = {}) => {
-        const { boxes: prev, past } = get();
-        set({ boxes, past: [...past.slice(-79), prev], future: [], ...extra });
+        const { boxes: prev, appliedKey, past } = get();
+        set({ boxes, past: [...past.slice(-79), { boxes: prev, appliedKey }], future: [], ...extra });
       };
 
       /** Places `box` at its gravity height among the other boxes, or explains why it does not fit. */
@@ -121,7 +135,8 @@ export const useStore = create<Store>()(
         vehicleId: "vw-t61-kr",
         custom: null,
         template: "complete",
-        presets: completeBuild(getVehicle("vw-t61-kr")),
+        presets: [],
+        setDecor: "none",
         color: "anthrazit",
         boxes: [],
         appliedKey: null,
@@ -147,18 +162,28 @@ export const useStore = create<Store>()(
         },
         setLang: (lang) => set({ lang }),
         setPreferSet: (preferSet) => set({ preferSet }),
-        setVehicle: (vehicleId) => set({ vehicleId, presets: get().template === "complete" ? completeBuild(getVehicle(vehicleId)) : get().presets }),
+        setVehicle: (vehicleId) => set({ vehicleId }),
         setCustom(l, w, h, wheel) {
-          const custom = customVehicle(l, w, h, wheel);
-          set({ vehicleId: "custom", custom, presets: get().template === "complete" ? completeBuild(custom) : get().presets });
+          set({ vehicleId: "custom", custom: customVehicle(l, w, h, wheel) });
         },
         setTemplate(template) {
-          const v = vehicleOf(get());
-          set({ template, presets: template === "complete" ? completeBuild(v) : template === "empty" ? [] : get().presets.length ? get().presets : ["bed"] });
+          const { presets, color } = get();
+          set({
+            template,
+            presets: template === "groups" ? (presets.length ? presets : ["bed"]) : [],
+            // Outdoor sets exist in Anthrazit and Hellgrau only.
+            color: template === "complete" && color === "klartuerkis" ? "anthrazit" : color,
+          });
         },
         togglePreset(id) {
           const { presets } = get();
           set({ template: "groups", presets: presets.includes(id) ? presets.filter((p) => p !== id) : [...presets, id] });
+        },
+        setSetDecor: (setDecor) => set({ setDecor, template: "complete" }),
+        changeSetDecor(setDecor) {
+          const s = get();
+          const fresh = s.appliedKey === keyOf(s);
+          commit(redecorate(vehicleOf(s), s.boxes, setDecor), { setDecor, appliedKey: fresh ? keyOf({ ...s, setDecor }) : s.appliedKey });
         },
 
         applySelection() {
@@ -170,11 +195,15 @@ export const useStore = create<Store>()(
             return;
           }
           const v = vehicleOf(s);
-          const { boxes, failed } = applyPresets(v, s.presets);
-          if (s.presets.length) track("vorlage_geladen", { vorlage: s.template === "complete" ? `komplett-${v.setId}` : s.presets.join("+"), fahrzeug: v.id });
+          const { boxes, failed } = templateBoxes(v, s);
+          if (s.template === "complete") track("vorlage_geladen", { vorlage: `komplett-${v.setId}${s.setDecor === "none" ? "" : `-${s.setDecor}`}`, fahrzeug: v.id });
+          else if (s.presets.length) track("vorlage_geladen", { vorlage: s.presets.join("+"), fahrzeug: v.id });
           commit(boxes, {
             step: 3,
             appliedKey: key,
+            preferSet: s.template === "complete" ? true : s.preferSet,
+            // The set contains no handle extensions; they stay a deselected suggestion in the buy step.
+            skipped: s.template === "complete" && !s.skipped.includes("grips") ? [...s.skipped, "grips"] : s.skipped,
             selectedId: null,
             tool: null,
             notice: failed.length ? t("notice.presetFailed", { list: failed.map((f) => t(`preset.${f}.label`)).join(", ") }) : null,
@@ -235,7 +264,7 @@ export const useStore = create<Store>()(
           const pos = clampToFloor(vehicleOf(get()), box.x, box.z, d.dx, d.dz);
           const result = tryPlace(
             boxes.filter((b) => b.id !== id),
-            { ...box, ...pos, rot },
+            { ...box, ...pos, rot, decorFaces: box.decorFaces?.map((f) => ((f + 1) % 4) as Rotation) },
           );
           if (typeof result === "string") set({ notice: t("notice.rotateFailed", { reason: result }) });
           else commit(result, { notice: null });
@@ -267,14 +296,15 @@ export const useStore = create<Store>()(
         clear: () => commit([], { selectedId: null }),
 
         undo() {
-          const { past, boxes, future } = get();
+          const { past, boxes, appliedKey, future } = get();
           if (!past.length) return;
-          set({ boxes: past[past.length - 1], past: past.slice(0, -1), future: [boxes, ...future], selectedId: null });
+          const prev = past[past.length - 1];
+          set({ ...prev, past: past.slice(0, -1), future: [{ boxes, appliedKey }, ...future], selectedId: null });
         },
         redo() {
-          const { past, boxes, future } = get();
+          const { past, boxes, appliedKey, future } = get();
           if (!future.length) return;
-          set({ boxes: future[0], future: future.slice(1), past: [...past, boxes], selectedId: null });
+          set({ ...future[0], future: future.slice(1), past: [...past, { boxes, appliedKey }], selectedId: null });
         },
 
         toggleAccessory(role) {
@@ -303,11 +333,13 @@ export const useStore = create<Store>()(
     },
     {
       name: "boxxtool-configurator",
-      version: 2,
-      migrate: (persisted) => {
+      version: 3,
+      migrate: (persisted, version) => {
         const s = persisted as Partial<Store> & { step?: number };
         // Version 1 had three steps (vehicle, modules, editor).
-        return { ...s, step: s.step === 3 ? 3 : s.step === 2 ? 2 : 1 } as Store;
+        const step = version < 2 ? (s.step === 3 ? 3 : s.step === 2 ? 2 : 1) : s.step;
+        // Version 2 built the complete template from assemblies instead of the outdoor set.
+        return { ...s, step, setDecor: s.setDecor ?? "none", presets: s.template === "complete" ? [] : s.presets } as Store;
       },
       partialize: (s) => ({
         step: s.step,
@@ -316,6 +348,7 @@ export const useStore = create<Store>()(
         custom: s.custom,
         template: s.template,
         presets: s.presets,
+        setDecor: s.setDecor,
         color: s.color,
         boxes: s.boxes,
         appliedKey: s.appliedKey,

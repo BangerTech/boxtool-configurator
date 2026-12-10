@@ -12,11 +12,11 @@
       "widthMm": 1614,
       "wheelWidthMm": 1230,
       "heightMm": 1264,
-      "arch": { "startMm": 850, "lengthMm": 800, "heightMm": 280 },
+      "arch": { "startMm": 850, "lengthMm": 800, "heightMm": 0 },
       "source": "VW Nutzfahrzeuge, technische Zeichnung Caddy Cargo (Maxi)",
       "image": "vehicles/vw-caddy.jpg",
       "body": { "lengthMm": 4853, "widthMm": 1855, "heightMm": 1860, "wheelbaseMm": 2970, "floorMm": 540, "tireMm": 650, "cabMm": 2643, "hoodMm": 1050, "cowlMm": 1060, "screenMm": 950, "cabRoofMm": 1860, "bumperMm": 760 },
-      "model": { "src": "vehicles/vw-caddy.glb", "front": "+z", "paint": [["Copper_Bronze", "paint"], ["License_Plate", "#e8e9eb"]], "title": "2022 Volkswagen Caddy", "author": "tonielpro520", "license": "CC BY 4.0", "sourceUrl": "https://sketchfab.com/3d-models/2022-volkswagen-caddy-b737cd468d114792aaee9e68480adfbb" }
+      "model": { "src": "vehicles/vw-caddy.glb", "front": "+z", "clearCargo": "Interior|Black1|lambert1|ChromeTrims|BlackChrome", "paint": [["Copper_Bronze", "paint"], ["License_Plate", "#e8e9eb"]], "title": "2022 Volkswagen Caddy", "author": "tonielpro520", "license": "CC BY 4.0", "sourceUrl": "https://sketchfab.com/3d-models/2022-volkswagen-caddy-b737cd468d114792aaee9e68480adfbb" }
     },
     {
       "id": "vw-t61-kr",
@@ -29,7 +29,7 @@
       "widthMm": 1700,
       "wheelWidthMm": 1244,
       "heightMm": 1410,
-      "arch": { "startMm": 1280, "lengthMm": 860, "heightMm": 290 },
+      "arch": { "startMm": 1280, "lengthMm": 860, "heightMm": 0 },
       "source": "VW Nutzfahrzeuge, technische Zeichnung Transporter 6.1 Kastenwagen (Radkasten mittig über der Hinterachse: Überhang vorn 998 + Radstand 3000)",
       "image": "vehicles/vw-t61.jpg",
       "body": { "lengthMm": 4904, "widthMm": 1904, "heightMm": 1990, "wheelbaseMm": 3000, "floorMm": 540, "tireMm": 690, "cabMm": 2272, "hoodMm": 780, "cowlMm": 1130, "screenMm": 820, "cabRoofMm": 1990, "bumperMm": 820 },
@@ -63,7 +63,7 @@
       "widthMm": 1870,
       "wheelWidthMm": 1422,
       "heightMm": 1932,
-      "arch": { "startMm": 1735, "lengthMm": 900, "heightMm": 300 },
+      "arch": { "startMm": 1165, "lengthMm": 900, "heightMm": 300 },
       "source": "Fiat Professional, Preisliste Ducato Warentransport",
       "image": "vehicles/ducato.jpg",
       "body": { "lengthMm": 5413, "widthMm": 2050, "heightMm": 2524, "wheelbaseMm": 3450, "floorMm": 540, "tireMm": 700, "cabMm": 2233, "hoodMm": 720, "cowlMm": 1200, "screenMm": 760, "cabRoofMm": 2080, "bumperMm": 860 },
@@ -101,11 +101,11 @@
       "widthMm": 1787,
       "wheelWidthMm": 1350,
       "heightMm": 1907,
-      "arch": { "startMm": 1615, "lengthMm": 950, "heightMm": 340 },
+      "arch": { "startMm": 1918, "lengthMm": 950, "heightMm": 340 },
       "source": "Mercedes-Benz, Werksangaben (via vanquarters.com)",
       "image": "vehicles/sprinter.jpg",
       "body": { "lengthMm": 5932, "widthMm": 2020, "heightMm": 2680, "wheelbaseMm": 3665, "floorMm": 670, "tireMm": 720, "cabMm": 2600, "hoodMm": 950, "cowlMm": 1250, "screenMm": 800, "cabRoofMm": 2100, "bumperMm": 900 },
-      "model": { "src": "vehicles/sprinter.glb", "front": "+z", "fit": "box", "cargoSpan": [0.3504, 0.9198], "normals": "CarPaint", "paint": [["License_Plate", "#e8e9eb"]], "title": "2019 Mercedes-Benz Sprinter", "author": "tonielpro520", "license": "CC BY 4.0", "sourceUrl": "https://sketchfab.com/3d-models/2019-mercedes-benz-sprinter-5788a290ddb5483fbbd5831aeef829a1" }
+      "model": { "src": "vehicles/sprinter.glb", "front": "+z", "fit": "box", "cargoSpan": [0.3504, 0.9198], "normals": "CarPaint", "clearCargo": "Black1|Black2|Color_|FrontColor", "paint": [["License_Plate", "#e8e9eb"]], "title": "2019 Mercedes-Benz Sprinter", "author": "tonielpro520", "license": "CC BY 4.0", "sourceUrl": "https://sketchfab.com/3d-models/2019-mercedes-benz-sprinter-5788a290ddb5483fbbd5831aeef829a1" }
     }
   ],
   "modules": [
@@ -113,7 +113,8 @@
     { "id": "b42", "label": "Box 40 × 20 × 20", "w": 2, "h": 1, "d": 1 },
     { "id": "b44s", "label": "Box 40 × 40 × 20", "w": 2, "h": 2, "d": 1 },
     { "id": "b44f", "label": "Box 40 × 20 × 40", "w": 2, "h": 1, "d": 2 },
-    { "id": "c40", "label": "Würfel 40 × 40 × 40", "w": 2, "h": 2, "d": 2 }
+    { "id": "c40", "label": "Würfel 40 × 40 × 40", "w": 2, "h": 2, "d": 2 },
+    { "id": "b24", "label": "Box 20 × 40 × 20 (hochkant)", "w": 1, "h": 2, "d": 1 }
   ],
   "panels": {
     "S20": { "label": "S20", "sizeCm": [20, 20], "packSize": 12, "specialPackSize": 24 },
@@ -125,15 +126,9 @@
   "diyDecorConnectors": 4,
   "gripSetSize": 6,
   "sets": [
-    { "id": "S", "label": "Outdoor S-Set (Hochdachkombi)", "panels": { "S20": 12, "R2040": 24, "S40": 54 }, "connectorSets": 9 },
-    { "id": "M", "label": "Outdoor M-Set (Kleinbus)", "panels": { "S20": 12, "R2040": 36, "S40": 72 }, "connectorSets": 11 },
-    {
-      "id": "L",
-      "label": "Outdoor L-Set (Transporter)",
-      "panels": { "S20": 24, "R2040": 54, "S40": 108 },
-      "connectorSets": 15,
-      "note": "boxxtool nennt nur 186 Paneele gesamt, die Aufteilung ist geschätzt."
-    }
+    { "id": "S", "label": "Outdoor S-Set (Hochdachkombi)", "panels": { "S20": 12, "R2040": 24, "S40": 54 }, "connectorSets": 9, "decor": { "1x1": 0, "1x2": 2, "2x2": 6 } },
+    { "id": "M", "label": "Outdoor M-Set (Kleinbus)", "panels": { "S20": 12, "R2040": 36, "S40": 72 }, "connectorSets": 11, "decor": { "1x1": 1, "1x2": 4, "2x2": 8 } },
+    { "id": "L", "label": "Outdoor L-Set (Transporter)", "panels": { "S20": 12, "R2040": 60, "S40": 114 }, "connectorSets": 15, "decor": { "1x1": 4, "1x2": 10, "2x2": 19 } }
   ],
   "proposals": [
     { "module": "bed", "category": "hochdachkombi", "panels": 304, "connectors": 128 },

@@ -50,18 +50,30 @@ describe("grid", () => {
     expect(problemOf(sprinter, [], blockOf(box("a", "c20", 9, 2, 0)))).toBeNull();
   });
 
-  it("places the T6.1 arch over the rear axle", () => {
-    // VW drawing: arch 1280..2140 mm behind the bulkhead, 228 mm from each wall, 290 mm high.
+  it("places the Transit arch over the rear axle", () => {
+    // Arch 1240..2140 mm behind the bulkhead, 193 mm from each wall, 290 mm high.
+    const transit = getVehicle("ford-transit-custom-l1h1");
+    expect(problemOf(transit, [], blockOf(box("a", "c20", 5, 0, 0)))).toBeNull();
+    expect(problemOf(transit, [], blockOf(box("a", "c20", 6, 0, 0)))).toBe("arch");
+    expect(problemOf(transit, [], blockOf(box("a", "c20", 10, 0, 7)))).toBe("arch");
+    expect(problemOf(transit, [], blockOf(box("a", "c20", 11, 0, 0)))).toBeNull();
+    expect(dropHeight(transit, [], blockOf(box("a", "c20", 6, 0, 0)))).toBe(2);
+  });
+
+  it("leaves the T6.1 cargo floor free of arches", () => {
     const t6 = getVehicle("vw-t61-kr");
-    expect(problemOf(t6, [], blockOf(box("a", "c20", 5, 0, 0)))).toBeNull();
-    expect(problemOf(t6, [], blockOf(box("a", "c20", 6, 0, 1)))).toBe("arch");
-    expect(problemOf(t6, [], blockOf(box("a", "c20", 10, 0, 7)))).toBe("arch");
-    expect(problemOf(t6, [], blockOf(box("a", "c20", 11, 0, 0)))).toBeNull();
-    expect(dropHeight(t6, [], blockOf(box("a", "c20", 6, 0, 0)))).toBe(2);
+    expect(problemOf(t6, [], blockOf(box("a", "c20", 6, 0, 0)))).toBeNull();
+    expect(dropHeight(t6, [], blockOf(box("a", "c20", 6, 0, 0)))).toBe(0);
   });
 
   it("flags floating boxes", () => {
-    expect(problemOf(sprinter, [], blockOf(box("a", "c20", 0, 1, 4)))).toBe("floating");
+    expect(problemOf(sprinter, [], blockOf(box("a", "c20", 3, 1, 4)))).toBe("floating");
+  });
+
+  it("lets boxes hang on the bulkhead and side walls", () => {
+    expect(problemOf(sprinter, [], blockOf(box("a", "c20", 0, 5, 4)))).toBeNull();
+    expect(problemOf(sprinter, [], blockOf(box("a", "c20", 3, 5, 0)))).toBeNull();
+    expect(settle(sprinter, [box("a", "c20", 3, 5, 0)])[0].y).toBe(5);
   });
 
   it("stacks boxes with gravity and lets them fall when support is removed", () => {

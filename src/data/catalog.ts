@@ -1,5 +1,5 @@
 import raw from "./catalog.json";
-import type { BoxModule, Catalog, ColorId, Vehicle, VehicleBody } from "../types";
+import type { BoxModule, Catalog, ColorId, PanelColorId, Vehicle, VehicleBody } from "../types";
 
 export const catalog = raw as unknown as Catalog;
 export const GRID = catalog.gridMm;
@@ -9,6 +9,20 @@ export const COLORS: { id: ColorId; label: string; hex: string; inSets: boolean 
   { id: "hellgrau", label: "Hellgrau", hex: "#d6d9db", inSets: true },
   { id: "klartuerkis", label: "Klartürkis", hex: "#14a091", inSets: false },
 ];
+
+/** Every colour of the S20 pack, for boxes with an own colour. The extra colours have no closed (C) panels. */
+export const S20_COLORS: { id: PanelColorId; label: string; hex: string }[] = [
+  ...COLORS,
+  { id: "transluzent", label: "Transluzent", hex: "#e4ecee" },
+  { id: "maerzgruen", label: "Märzgrün", hex: "#97c11f" },
+  { id: "melonengelb", label: "Melonengelb", hex: "#f59c1a" },
+  { id: "verkehrsrot", label: "Verkehrsrot", hex: "#c8141e" },
+];
+
+export const colorHex = (id: PanelColorId) => S20_COLORS.find((c) => c.id === id)?.hex ?? COLORS[0].hex;
+export const hasClosedPanels = (id: PanelColorId) => COLORS.some((c) => c.id === id);
+/** Module whose boxes may get an own colour (made of S20 panels only). */
+export const OWN_COLOR_MODULE = "c20";
 
 const modules = new Map(catalog.modules.map((m) => [m.id, m]));
 

@@ -3,6 +3,7 @@ import { Edges } from "@react-three/drei";
 import type { ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { GRID } from "../../data/catalog";
+import { decorFacesOf } from "../../lib/bom";
 import { blockOf, type Block } from "../../lib/grid";
 import type { Box } from "../../types";
 import { MM } from "./interaction";
@@ -44,16 +45,16 @@ interface Props {
 
 export function BoxModule({ box, colorHex, selected, invalid, onPointerDown, onPointerMove, onClick }: Props) {
   const block = blockOf(box);
+  const decorFaces = decorFacesOf(box).join();
   const materials = useMemo(() => {
     const front = FRONT_FACE[box.rot];
+    const decorated = decorFacesOf(box).map((d) => FRONT_FACE[d]);
     return faceSizes(block).map(([u, v], i): THREE.Material => {
-      if (i === front) {
-        if (box.decor !== "none") return decorMaterial(box.decor, u, v);
-        if (box.frontOpen) return hiddenMaterial;
-      }
+      if (box.decor !== "none" && decorated.includes(i)) return decorMaterial(box.decor, u, v);
+      if (i === front && box.frontOpen) return hiddenMaterial;
       return panelMaterial(colorHex, box.closed && i === TOP_FACE, u, v);
     });
-  }, [box.rot, box.decor, box.frontOpen, box.closed, box.module, colorHex]);
+  }, [box.rot, box.decor, decorFaces, box.frontOpen, box.closed, box.module, colorHex]);
 
   return (
     <mesh

@@ -5,7 +5,8 @@ import { decodeShare, encodeShare } from "./share";
 
 const boxes: Box[] = [
   { id: "a", module: "c40", x: 0, y: 0, z: 0, rot: 0, closed: false, frontOpen: true, decor: "none" },
-  { id: "b", module: "b44s", x: 2, y: 2, z: 3, rot: 3, closed: true, frontOpen: false, decor: "oak" },
+  { id: "b", module: "b44s", x: 2, y: 2, z: 3, rot: 3, closed: true, frontOpen: false, decor: "oak", decorFaces: [0, 3] },
+  { id: "c", module: "c20", x: 5, y: 0, z: 0, rot: 1, closed: false, frontOpen: false, decor: "none", color: "verkehrsrot" },
 ];
 
 describe("share link", () => {
