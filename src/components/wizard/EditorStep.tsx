@@ -1,8 +1,10 @@
 import { Suspense, lazy, useEffect, useState } from "react";
+import { useT } from "../../i18n/useT";
 import { useStore } from "../../store";
 import { Palette } from "../editor/Palette";
 import { BoxInspector } from "../editor/BoxInspector";
-import { BomPanel, SummaryBar } from "../editor/BomPanel";
+import { BomPanel } from "../editor/BomPanel";
+import { OrderBar } from "./OrderBar";
 
 const Scene = lazy(() => import("../three/Scene"));
 
@@ -12,7 +14,9 @@ function fromInput(e: KeyboardEvent) {
   return !!el?.closest?.("input,select,textarea,[contenteditable]");
 }
 
+/** Step 3: place boxes. */
 export function EditorStep() {
+  const t = useT();
   const selectedId = useStore((s) => s.selectedId);
   const [bomOpen, setBomOpen] = useState(false);
 
@@ -55,16 +59,20 @@ export function EditorStep() {
 
       <section className="order-1 flex min-w-0 flex-col md:order-2 md:min-h-0 md:flex-1">
         <div className="relative m-3 h-[58vh] shrink-0 overflow-hidden rounded-lg bg-[#232429] md:h-auto md:min-h-0 md:flex-1">
-          <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-neutral-500">3D-Ansicht wird geladen …</div>}>
+          <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-neutral-500">{t("scene.loading")}</div>}>
             <Scene />
           </Suspense>
         </div>
-        <SummaryBar open={bomOpen} onToggle={() => setBomOpen((o) => !o)} />
+        <OrderBar back={{ label: t("common.back"), onClick: () => useStore.getState().setStep(2) }} next={{ label: t("build.next"), onClick: () => useStore.getState().setStep(4) }}>
+          <button type="button" onClick={() => setBomOpen((o) => !o)} className="rounded-md bg-white/5 px-3 py-2 text-sm text-neutral-200 hover:bg-white/10">
+            {t("bom.title")}
+          </button>
+        </OrderBar>
       </section>
 
       {bomOpen && (
         <aside className="order-3 shrink-0 border-t border-white/5 bg-[#1f2025] md:w-[380px] md:border-l md:border-t-0">
-          <BomPanel />
+          <BomPanel onClose={() => setBomOpen(false)} />
         </aside>
       )}
     </div>

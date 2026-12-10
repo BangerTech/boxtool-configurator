@@ -14,7 +14,8 @@ export interface SharedState {
   boxes: Box[];
 }
 
-const DECOR: DecorKind[] = ["none", "oak", "diy"];
+/** Index = code in the link; append only, so old links keep their meaning. */
+const DECOR: DecorKind[] = ["none", "oak", "diy", "knotty"];
 
 /** Compact, versioned encoding: boxes as [module, x, y, z, rot, flags, decor]. */
 export function encodeShare(s: SharedState) {
@@ -67,7 +68,7 @@ export function decodeShare(code: string, makeCustom: (l: number, w: number, h: 
   }
 }
 
-/** Share link for the current page (also works inside a Shopify page with the embedded widget). */
+/** Link that carries the whole configuration in the hash; used when the server copy is not available. */
 export function shareUrl(s: SharedState, base?: string) {
   const href = base ?? window.location.href;
   return `${href.split("#")[0]}#${SHARE_PARAM}=${encodeShare(s)}`;
@@ -76,4 +77,11 @@ export function shareUrl(s: SharedState, base?: string) {
 export function readShareFromLocation() {
   const m = window.location.hash.match(new RegExp(`[#&]${SHARE_PARAM}=([^&]+)`));
   return m ? m[1] : null;
+}
+
+/** Id of a server-stored configuration: `/k/<id>` on the configurator host or `#k=<id>` on an embedding page. */
+export function readCloudIdFromLocation() {
+  const path = window.location.pathname.match(/\/k\/([A-Za-z0-9]{6,16})\/?$/);
+  const hash = window.location.hash.match(/[#&]k=([A-Za-z0-9]{6,16})/);
+  return path?.[1] ?? hash?.[1] ?? null;
 }

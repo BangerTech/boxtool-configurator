@@ -1,7 +1,8 @@
 export type ColorId = "hellgrau" | "anthrazit" | "klartuerkis";
 export type PanelType = "S20" | "R2040" | "S40";
 export type SetId = "S" | "M" | "L";
-export type DecorKind = "none" | "oak" | "diy";
+/** Decor element on the front; "knotty" (Asteiche) exists only for S20 fronts (1 x 1 cell). */
+export type DecorKind = "none" | "oak" | "knotty" | "diy";
 export type DecorSize = "1x1" | "1x2" | "2x2";
 /** 0: front faces +z (right wall side), 1: +x (rear doors), 2: -z, 3: -x (cab). */
 export type Rotation = 0 | 1 | 2 | 3;
@@ -43,8 +44,15 @@ export interface VehicleModelRef {
   front: "+x" | "-x" | "+z" | "-z";
   /** "length" scales uniformly to the body length; "box" fits length and height separately (model of another length/roof variant). */
   fit?: "length" | "box";
-  /** Parts of the model behind the official vehicle length (tow bar, rear step), so the body itself gets the right length. */
-  overhangMm?: number;
+  /**
+   * Cargo opening of the model as fractions of its length from the front: [seat backs, inside of the rear doors].
+   * The model is then fitted so this span matches the cargo length (instead of fitting the overall length).
+   */
+  cargoSpan?: [number, number];
+  /** Regex (node/mesh/material name) of parts with broken normals in the source file; their normals are rebuilt with hard edges kept. */
+  normals?: string;
+  /** Regex (node/mesh/material name) of the rear door / tailgate parts, hidden in the work views to look in from behind. */
+  rearDoors?: string;
   /**
    * Material overrides: [regex on node/mesh/material name, colour]. First match wins.
    * Colour is a hex value or one of "paint", "glass", "chrome".
@@ -116,15 +124,14 @@ export interface ProposalReference {
 
 export interface Catalog {
   gridMm: number;
-  pricesAsOf: string;
-  currency: string;
   vehicles: Vehicle[];
   modules: BoxModule[];
   panels: Record<PanelType, { label: string; sizeCm: [number, number]; packSize: number; specialPackSize: number }>;
   connectorSetSize: number;
   connectorsPerPanel: number;
   diyDecorConnectors: number;
+  /** Handle extensions per Grifferweiterungen-Set; one per box with a closed front. */
+  gripSetSize: number;
   sets: OutdoorSet[];
-  fallbackPrices: Record<string, number>;
   proposals: ProposalReference[];
 }

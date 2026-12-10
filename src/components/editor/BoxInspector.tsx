@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 import { GRID, getModule } from "../../data/catalog";
-import { blockOf, PROBLEM_TEXT, validateAll } from "../../lib/grid";
+import { useT } from "../../i18n/useT";
+import { decorKindsFor } from "../../lib/bom";
+import { blockOf, validateAll } from "../../lib/grid";
 import { useStore, vehicleOf } from "../../store";
-import type { DecorKind } from "../../types";
 import { RotateIcon, TrashIcon } from "../icons";
 import { ModuleIcon } from "./Palette";
 
-const FRONT = ["Schiebetür-Seite", "Hecktüren", "linke Wand", "Fahrerhaus"];
-
 export function BoxInspector({ id }: { id: string }) {
+  const t = useT();
   const state = useStore();
   const box = state.boxes.find((b) => b.id === id);
   const { rotateBox, removeBox, updateBox, select } = useStore.getState();
@@ -23,51 +23,49 @@ export function BoxInspector({ id }: { id: string }) {
       <div className="flex items-start gap-3">
         <ModuleIcon m={m} className="h-12 w-14 shrink-0" />
         <div className="min-w-0 flex-1">
-          <h3 className="font-semibold text-white">{m.label} cm</h3>
-          <p className="text-xs text-neutral-400">
-            Position {cm(b.x)} / {cm(b.z)} cm, Höhe {cm(b.y)} cm · Öffnung Richtung {FRONT[box.rot]}
-          </p>
+          <h3 className="font-semibold text-white">{t("palette.box", { dims: `${m.w * 20} × ${m.h * 20} × ${m.d * 20}` })}</h3>
+          <p className="text-xs text-neutral-400">{t("inspector.position", { x: cm(b.x), z: cm(b.z), y: cm(b.y), side: t(`side.${box.rot}`) })}</p>
         </div>
         <button type="button" onClick={() => select(null)} className="rounded px-2 py-1 text-xs text-neutral-400 hover:bg-white/5 hover:text-white">
-          Fertig
+          {t("common.done")}
         </button>
       </div>
 
-      {problem && <p className="rounded-md bg-red-500/10 px-3 py-2 text-xs text-red-300">Diese Box {PROBLEM_TEXT[problem]}.</p>}
+      {problem && <p className="rounded-md bg-red-500/10 px-3 py-2 text-xs text-red-300">{t("inspector.problem", { problem: t(`problem.${problem}`) })}</p>}
 
       <div className="grid grid-cols-2 gap-2">
         <button type="button" onClick={() => rotateBox(box.id)} className="flex items-center justify-center gap-2 rounded-md bg-white/5 py-2 text-xs text-neutral-200 hover:bg-white/10">
-          <RotateIcon /> Drehen (R)
+          <RotateIcon /> {t("inspector.rotate")}
         </button>
         <button type="button" onClick={() => removeBox(box.id)} className="flex items-center justify-center gap-2 rounded-md bg-white/5 py-2 text-xs text-neutral-200 hover:bg-red-500/20 hover:text-red-200">
-          <TrashIcon /> Entfernen (Entf)
+          <TrashIcon /> {t("inspector.remove")}
         </button>
       </div>
 
-      <Group label="Oberseite">
+      <Group label={t("inspector.top")}>
         <Toggle active={!box.closed} onClick={() => updateBox(box.id, { closed: false })}>
-          Gelocht
+          {t("inspector.perforated")}
         </Toggle>
         <Toggle active={box.closed} onClick={() => updateBox(box.id, { closed: true })}>
-          Geschlossen (C-Paneel)
+          {t("inspector.closed")}
         </Toggle>
       </Group>
-      <Group label="Front">
+      <Group label={t("inspector.front")}>
         <Toggle active={box.frontOpen} onClick={() => updateBox(box.id, { frontOpen: true })}>
-          Offen
+          {t("inspector.open")}
         </Toggle>
         <Toggle active={!box.frontOpen} onClick={() => updateBox(box.id, { frontOpen: false })}>
-          Mit Paneel
+          {t("inspector.withPanel")}
         </Toggle>
       </Group>
-      <Group label="Dekorelement auf der Front">
-        {(["none", "oak", "diy"] as DecorKind[]).map((d) => (
+      <Group label={t("inspector.decor")}>
+        {decorKindsFor(box.module).map((d) => (
           <Toggle key={d} active={box.decor === d} onClick={() => updateBox(box.id, { decor: d })}>
-            {d === "none" ? "Keins" : d === "oak" ? "Eiche" : "DIY"}
+            {t(`decor.${d}`)}
           </Toggle>
         ))}
       </Group>
-      <p className="text-xs text-neutral-500">Ziehen verschiebt die Box im Raster, Pfeiltasten schieben sie um 20 cm.</p>
+      <p className="text-xs text-neutral-500">{t("inspector.hint")}</p>
     </div>
   );
 }

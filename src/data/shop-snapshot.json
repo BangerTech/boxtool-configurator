@@ -1,0 +1,911 @@
+{
+ "asOf": "2026-12-10",
+ "shopDomain": "www.boxxtool.com",
+ "currency": "EUR",
+ "products": [
+  {
+   "handle": "s20-pack-of-12-anthracite",
+   "title": "S20 | 12er-Pack",
+   "url": "https://www.boxxtool.com/products/s20-pack-of-12-anthracite",
+   "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250707_boxxtool_S20_Bildmaterial_01.jpg?v=1751911518",
+   "variants": [
+    {
+     "id": "52896285425996",
+     "price": 99,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Transluzent"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S20-translucent-offen-02-NEU.png?v=1751965536"
+    },
+    {
+     "id": "52842051797324",
+     "price": 99,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Hellgrau"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S20-grau-offen-02-NEU.png?v=1751965536"
+    },
+    {
+     "id": "52842036724044",
+     "price": 99,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Anthrazit"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S20-anthrazit-offen-02-NEU.png?v=1751965536"
+    },
+    {
+     "id": "52842036756812",
+     "price": 99,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Klartürkis"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S20-tuerkis-offen-02-NEU.png?v=1751965536"
+    },
+    {
+     "id": "52842036855116",
+     "price": 99,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Märzgrün"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S20-maerzgruen-offen-02-NEU.png?v=1751965536"
+    },
+    {
+     "id": "52842036822348",
+     "price": 99,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Melonengelb"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S20-orange-offen-02-NEU.png?v=1751965536"
+    },
+    {
+     "id": "52842036789580",
+     "price": 99,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Verkehrsrot"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S20-verkehrsrot-offen-02-NEU.png?v=1751965536"
+    }
+   ]
+  },
+  {
+   "handle": "s20c-12er-pack",
+   "title": "S20C | 12er-Pack",
+   "url": "https://www.boxxtool.com/products/s20c-12er-pack",
+   "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/251002_boxxtool_S20C_Bildmaterial.png?v=1759398482",
+   "variants": [
+    {
+     "id": "53517671956812",
+     "price": 119,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Hellgrau"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S20C-grau-02-NEU_ce65ddce-2e6b-4bb4-90c8-31868f0a895e.png?v=1759398482"
+    },
+    {
+     "id": "53517671989580",
+     "price": 119,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Anthrazit"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S20C-anthrazit-02-NEU_80dc0dcf-f7cf-45b6-b3a6-67b73e5f03d1.png?v=1759398482"
+    },
+    {
+     "id": "53517672022348",
+     "price": 119,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Klartürkis"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S20C-tuerkis-02-NEU_c74e004d-5fa9-4de9-b7d2-e695ca04e5b0.png?v=1759398482"
+    }
+   ]
+  },
+  {
+   "handle": "r2040-6er-set",
+   "title": "R2040 | 6er-Pack",
+   "url": "https://www.boxxtool.com/products/r2040-6er-set",
+   "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250708_boxxtool_R2040_Bildmaterial_01.jpg?v=1751967931",
+   "variants": [
+    {
+     "id": "52849272521036",
+     "price": 99,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Hellgrau"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/R2040-grau_02-NEU.png?v=1751967926"
+    },
+    {
+     "id": "52849272553804",
+     "price": 99,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Anthrazit"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/R2040-anthrazit_02-NEU_185ce622-8d4d-421d-9dd6-504a006c003f.png?v=1751967926"
+    },
+    {
+     "id": "52849272586572",
+     "price": 99,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Klartürkis"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/R2040-tuerkis_02-NEU.png?v=1751967926"
+    }
+   ]
+  },
+  {
+   "handle": "r2040c-6er-pack",
+   "title": "R2040C | 6er-Pack",
+   "url": "https://www.boxxtool.com/products/r2040c-6er-pack",
+   "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/251112_boxxtool_R2040C_Bildmaterial_01_b0fe19b3-b02f-49cb-9940-2851d223f0cf.jpg?v=1762947708",
+   "variants": [
+    {
+     "id": "55914928275788",
+     "price": 119,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Hellgrau"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/R2040C-grau_02-NEU_a3e382bb-89e9-4bc4-a2e3-5b6659fa8583.png?v=1762947708"
+    },
+    {
+     "id": "55914928308556",
+     "price": 119,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Anthrazit"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/R2040C-anthrazit_02-NEU_76b437ae-1aea-47cd-acdf-c36a3b0a968b.png?v=1762947708"
+    },
+    {
+     "id": "55914928341324",
+     "price": 119,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Klartürkis"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/R2040C-tuerkis_02-NEU_43936285-2240-4500-b56c-2720f1ba562b.png?v=1762947708"
+    }
+   ]
+  },
+  {
+   "handle": "s40-6er-set",
+   "title": "S40 | 6er-Pack",
+   "url": "https://www.boxxtool.com/products/s40-6er-set",
+   "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250708_boxxtool_S40_Bildmaterial_03_01.jpg?v=1751968683",
+   "variants": [
+    {
+     "id": "52847386657100",
+     "price": 149,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Hellgrau"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S40-basic-grau-02-NEU.png?v=1751968675"
+    },
+    {
+     "id": "52847386689868",
+     "price": 149,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Anthrazit"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S40-basic-anthrazit-02-NEU.png?v=1751968675"
+    },
+    {
+     "id": "52847386722636",
+     "price": 149,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Klartürkis"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S40-basic-tuerkis-02-NEU.png?v=1751968675"
+    }
+   ]
+  },
+  {
+   "handle": "s40c-6er-pack",
+   "title": "S40C | 6er-Pack",
+   "url": "https://www.boxxtool.com/products/s40c-6er-pack",
+   "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/251112_boxxtool_S40C_Bildmaterial_01_47c4d3c4-927e-45bc-88ee-2d617dcf70aa.jpg?v=1762947726",
+   "variants": [
+    {
+     "id": "55915057316172",
+     "price": 169,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Hellgrau"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S40C-grau_02-NEU_1c42b188-5b3d-44f0-b791-e9f77a972d7a.png?v=1762947726"
+    },
+    {
+     "id": "55915057348940",
+     "price": 169,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Anthrazit"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S40C-anthrazit_02-NEU_a905886a-5bd0-4ce8-b614-1604fc4198c2.png?v=1762947726"
+    },
+    {
+     "id": "55915057381708",
+     "price": 169,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Klartürkis"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S40C-tuerkis_02-NEU_1c35360a-3679-404c-8747-b38ba4c0eb76.png?v=1762947726"
+    }
+   ]
+  },
+  {
+   "handle": "s20-special-24er-pack-inkl-1-verbinder-set",
+   "title": "S20 Special | 24er-Pack inkl. 1 Verbinder-Set",
+   "url": "https://www.boxxtool.com/products/s20-special-24er-pack-inkl-1-verbinder-set",
+   "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S20-Set-24-hellgrau-01-NEU.png?v=1752141355",
+   "variants": [
+    {
+     "id": "52902819823948",
+     "price": 209,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Transluzent"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S20-Set-24-transparent-01-NEU.png?v=1752141355"
+    },
+    {
+     "id": "47812919820620",
+     "price": 209,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Hellgrau"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S20-Set-24-hellgrau-01-NEU.png?v=1752141355"
+    },
+    {
+     "id": "47812919951692",
+     "price": 209,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Anthrazit"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S20-Set-24-anthrazit-01-NEU.png?v=1752141355"
+    },
+    {
+     "id": "52872893235532",
+     "price": 209,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Klartürkis"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S20-Set-24-klartuerkis-01-NEU.png?v=1752141355"
+    },
+    {
+     "id": "52872899559756",
+     "price": 209,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Märzgrün"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S20-Set-24-maerzgruen-01-NEU.png?v=1752045111"
+    },
+    {
+     "id": "47813753798988",
+     "price": 209,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Melonengelb"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S20-Set-24-melonengelb-01-NEU.png?v=1752045111"
+    },
+    {
+     "id": "52872893202764",
+     "price": 209,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Verkehrsrot"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S20-Set-24-verkehrsrot-01-NEU.png?v=1752045111"
+    },
+    {
+     "id": "47812919853388",
+     "price": 209,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Anthrazit / Hellgrau"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S20-Set-24-anth-grau-01-NEU.png?v=1752045111"
+    },
+    {
+     "id": "49142067069260",
+     "price": 209,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Melonengelb / Verkehrsrot"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S20-Set-24-melon-red-01-NEU.png?v=1752045111"
+    },
+    {
+     "id": "49142067102028",
+     "price": 209,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Märzgrün / Klartürkis"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S20-Set-24-green-turq-01-NEU.png?v=1752045111"
+    }
+   ]
+  },
+  {
+   "handle": "r2040-special-12er-pack-inkl-1-verbinder-set",
+   "title": "R2040 Special | 12er-Pack inkl. 1 Verbinder-Set",
+   "url": "https://www.boxxtool.com/products/r2040-special-12er-pack-inkl-1-verbinder-set",
+   "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/R2040-Doppelpack-grau-grau-001_Z.png?v=1759147227",
+   "variants": [
+    {
+     "id": "53137768317260",
+     "price": 209,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Hellgrau"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/R2040-Doppelpack-grau-grau-001_Z.png?v=1759147227"
+    },
+    {
+     "id": "53137768350028",
+     "price": 209,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Anthrazit"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/R2040-Doppelpack-anthrazit-anthrazit-001_Z.png?v=1759147227"
+    },
+    {
+     "id": "53488914006348",
+     "price": 209,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Klartürkis"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/R2040-Doppelpack-tuerkis-tuerkis-001_Z.png?v=1759147227"
+    },
+    {
+     "id": "53137768513868",
+     "price": 209,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Hellgrau / Anthrazit"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/R2040-Doppelpack-grau-anthrazit-001_Z.png?v=1759147227"
+    },
+    {
+     "id": "53488922296652",
+     "price": 209,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Hellgrau / Klartürkis"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/R2040-Doppelpack-grau-tuerkis-001_Z.png?v=1759147227"
+    },
+    {
+     "id": "53488922329420",
+     "price": 209,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Anthrazit / Klartürkis"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/R2040-Doppelpack-anthrazit-tuerkis-001_Z.png?v=1759147227"
+    }
+   ]
+  },
+  {
+   "handle": "s40-special-12er-pack-inkl-1-verbinder-set",
+   "title": "S40 Special | 12er-Pack inkl. 1 Verbinder-Set",
+   "url": "https://www.boxxtool.com/products/s40-special-12er-pack-inkl-1-verbinder-set",
+   "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S40-Doppelpack-grau-grau-001_Z.png?v=1759400631",
+   "variants": [
+    {
+     "id": "53137769431372",
+     "price": 309,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Hellgrau"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S40-Doppelpack-grau-grau-001_Z.png?v=1759400631"
+    },
+    {
+     "id": "53137769464140",
+     "price": 309,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Anthrazit"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S40-Doppelpack-anthrazit-anthrazit-001_Z.png?v=1759400631"
+    },
+    {
+     "id": "53137769496908",
+     "price": 309,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Klartürkis"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S40-Doppelpack-tuerkis-tuerkis-001_Z.png?v=1759400656"
+    },
+    {
+     "id": "53137769627980",
+     "price": 309,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Hellgrau / Anthrazit"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S40-Doppelpack-anthrazit-grau-001_Z.png?v=1759400656"
+    },
+    {
+     "id": "53137769693516",
+     "price": 309,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Hellgrau / Klartürkis"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S40-Doppelpack-tuerkis-grau-001_Z.png?v=1759400656"
+    },
+    {
+     "id": "53137769595212",
+     "price": 309,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Anthrazit / Klartürkis"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/S40-Doppelpack-tuerkis-anthrazit-001_Z.png?v=1759400656"
+    }
+   ]
+  },
+  {
+   "handle": "verbinder-set",
+   "title": "Verbinder-Set | 16er-Pack inkl. Befestigungsmaterial",
+   "url": "https://www.boxxtool.com/products/verbinder-set",
+   "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/240208_boxxtool_Connector_3er_Ensemble.jpg?v=1752218387",
+   "variants": [
+    {
+     "id": "52914051055948",
+     "price": 15,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Transluzent"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/240208_boxxtool_Connector_3er_Ensemble.jpg?v=1752218387"
+    }
+   ]
+  },
+  {
+   "handle": "grifferweiterungen-set",
+   "title": "Grifferweiterungen-Set | 6er-Pack inkl. Befestigungsmaterial",
+   "url": "https://www.boxxtool.com/products/grifferweiterungen-set",
+   "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/Riegel-6er-Set-FINAL-SHADER-X-Clear-turquoise-Layered-Sequenz.gif?v=1754906146",
+   "variants": [
+    {
+     "id": "53069484130636",
+     "price": 9.99,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Hellgrau"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/Riegel-6er-Set-FINAL-SHADER-X-Light-grey-Layered-Sequenz.gif?v=1754907888"
+    },
+    {
+     "id": "52992356548940",
+     "price": 9.99,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Anthrazit"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/Riegel-6er-Set-FINAL-SHADER-X-Anthracite-Layered-Sequenz.gif?v=1754907888"
+    },
+    {
+     "id": "53069484163404",
+     "price": 9.99,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Farbe": "Klartürkis"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/Riegel-6er-Set-FINAL-SHADER-X-Clear-turquoise-Layered-Sequenz.gif?v=1754906146"
+    }
+   ]
+  },
+  {
+   "handle": "decorative-element-oak-for-s20-constructions",
+   "title": "Dekorelement Eiche | S20-kompatibel",
+   "url": "https://www.boxxtool.com/products/decorative-element-oak-for-s20-constructions",
+   "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250715_boxxtool_Dekorelement-Eiche_Bildmaterial_01.jpg?v=1752700473",
+   "variants": [
+    {
+     "id": "52937328755020",
+     "price": 9.9,
+     "compareAtPrice": 14.4,
+     "available": true,
+     "options": {
+      "Größe": "1"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250715_boxxtool_Dekorelement-Eiche_Bildmaterial_04.jpg?v=1752700473"
+    },
+    {
+     "id": "52937328787788",
+     "price": 19.9,
+     "compareAtPrice": 24.5,
+     "available": true,
+     "options": {
+      "Größe": "2"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250715_boxxtool_Dekorelement-Eiche_Bildmaterial_05.jpg?v=1752700473"
+    },
+    {
+     "id": "52937328853324",
+     "price": 39.9,
+     "compareAtPrice": 66.5,
+     "available": true,
+     "options": {
+      "Größe": "4"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250715_boxxtool_Dekorelement-Eiche_Bildmaterial_07.jpg?v=1752700473"
+    }
+   ]
+  },
+  {
+   "handle": "dekorelement-eiche-universell-einsetzbar",
+   "title": "Dekorelement Eiche | Universell einsetzbar",
+   "url": "https://www.boxxtool.com/products/dekorelement-eiche-universell-einsetzbar",
+   "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250715_boxxtool_Dekorelement-Eiche_Bildmaterial_01.jpg?v=1752700473",
+   "variants": [
+    {
+     "id": "53004201460044",
+     "price": 14.99,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Größe": "1"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250715_boxxtool_Dekorelement-Eiche_Bildmaterial_04.jpg?v=1752700473"
+    },
+    {
+     "id": "53004201492812",
+     "price": 28.99,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Größe": "2"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250715_boxxtool_Dekorelement-Eiche_Bildmaterial_05.jpg?v=1752700473"
+    },
+    {
+     "id": "53004201525580",
+     "price": 49.99,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Größe": "3"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250715_boxxtool_Dekorelement-Eiche_Bildmaterial_06.jpg?v=1752700473"
+    }
+   ]
+  },
+  {
+   "handle": "decorative-element-knotty-oak",
+   "title": "Dekorelement Asteiche | S20-kompatibel",
+   "url": "https://www.boxxtool.com/products/decorative-element-knotty-oak",
+   "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250623_boxxtool_Decorative_Elements_Knotty_Oak_1x1_Bildmaterial_02.jpg?v=1750678929",
+   "variants": [
+    {
+     "id": "52804038885708",
+     "price": 9.9,
+     "compareAtPrice": 13.5,
+     "available": true,
+     "options": {
+      "Größe": "1"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250623_boxxtool_Decorative_Elements_Knotty_Oak_1x1_Bildmaterial_02.jpg?v=1750678929"
+    }
+   ]
+  },
+  {
+   "handle": "dekorelement-diy-universell-einsetzbar",
+   "title": "Dekorelement DIY | Universell einsetzbar",
+   "url": "https://www.boxxtool.com/products/dekorelement-diy-universell-einsetzbar",
+   "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250718_boxxtool_Dekorelement-DIY_Bildmaterial_01.jpg?v=1752832834",
+   "variants": [
+    {
+     "id": "53004874252620",
+     "price": 5.99,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Größe": "1"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250718_boxxtool_Dekorelement-DIY_Bildmaterial_07.jpg?v=1752832834"
+    },
+    {
+     "id": "53004874285388",
+     "price": 10.99,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Größe": "2"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250718_boxxtool_Dekorelement-DIY_Bildmaterial_08.jpg?v=1752832834"
+    },
+    {
+     "id": "53004874318156",
+     "price": 22.99,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Größe": "3"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250718_boxxtool_Dekorelement-DIY_Bildmaterial_09.jpg?v=1752832834"
+    }
+   ]
+  },
+  {
+   "handle": "outdoor-set-s-hochdachkombi",
+   "title": "Outdoor | S-Set | Hochdachkombi",
+   "url": "https://www.boxxtool.com/products/outdoor-set-s-hochdachkombi",
+   "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250722_boxxtool_Outdoor_Set_S_Hochdachkombi_Bildmaterial_01.jpg?v=1753265010",
+   "variants": [
+    {
+     "id": "52923119862092",
+     "price": 1799,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Set": "Paneele Anthrazit"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250722_boxxtool_Outdoor_Set_S_Hochdachkombi_Bildmaterial_02.jpg?v=1753264830"
+    },
+    {
+     "id": "52923119894860",
+     "price": 1899,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Set": "Paneele Anthrazit & Dekor DIY"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250722_boxxtool_Outdoor_Set_S_Hochdachkombi_Bildmaterial_06.jpg?v=1753264830"
+    },
+    {
+     "id": "52923119927628",
+     "price": 2199,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Set": "Paneele Anthrazit & Dekor Eiche"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250722_boxxtool_Outdoor_Set_S_Hochdachkombi_Bildmaterial_12.jpg?v=1753264830"
+    },
+    {
+     "id": "52923119960396",
+     "price": 1799,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Set": "Paneele Hellgrau"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250722_boxxtool_Outdoor_Set_S_Hochdachkombi_Bildmaterial_16.jpg?v=1753264830"
+    },
+    {
+     "id": "52923119993164",
+     "price": 1899,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Set": "Paneele Hellgrau & Dekor DIY"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250722_boxxtool_Outdoor_Set_S_Hochdachkombi_Bildmaterial_20.jpg?v=1753264830"
+    },
+    {
+     "id": "52923120025932",
+     "price": 2199,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Set": "Paneele Hellgrau & Dekor Eiche"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250722_boxxtool_Outdoor_Set_S_Hochdachkombi_Bildmaterial_24.jpg?v=1753264830"
+    }
+   ]
+  },
+  {
+   "handle": "outdoor-set-m-kleinbus",
+   "title": "Outdoor | M-Set | Kleinbus",
+   "url": "https://www.boxxtool.com/products/outdoor-set-m-kleinbus",
+   "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250709_boxxtool_Outdoor_Set_M_Kleinbus_Bildmaterial_36.jpg?v=1753264609",
+   "variants": [
+    {
+     "id": "52903072989516",
+     "price": 2399,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Set": "Paneele Anthrazit"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250709_boxxtool_Outdoor_Set_M_Kleinbus_Bildmaterial_02.jpg?v=1753264609"
+    },
+    {
+     "id": "52903102415180",
+     "price": 2599,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Set": "Paneele Anthrazit & Dekor DIY"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250709_boxxtool_Outdoor_Set_M_Kleinbus_Bildmaterial_07.jpg?v=1753264609"
+    },
+    {
+     "id": "52903073055052",
+     "price": 2799,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Set": "Paneele Anthrazit & Dekor Eiche"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250709_boxxtool_Outdoor_Set_M_Kleinbus_Bildmaterial_12.jpg?v=1753264609"
+    },
+    {
+     "id": "52903073022284",
+     "price": 2399,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Set": "Paneele Hellgrau"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250709_boxxtool_Outdoor_Set_M_Kleinbus_Bildmaterial_17.jpg?v=1753264609"
+    },
+    {
+     "id": "52903102447948",
+     "price": 2599,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Set": "Paneele Hellgrau & Dekor DIY"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250709_boxxtool_Outdoor_Set_M_Kleinbus_Bildmaterial_22.jpg?v=1753264609"
+    },
+    {
+     "id": "52903073087820",
+     "price": 2799,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Set": "Paneele Hellgrau & Dekor Eiche"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250709_boxxtool_Outdoor_Set_M_Kleinbus_Bildmaterial_27.jpg?v=1753264609"
+    }
+   ]
+  },
+  {
+   "handle": "outdoor-set-l-transporter-leichte-nutzfahrzeuge",
+   "title": "Outdoor | L-Set | Transporter & leichte Nutzfahrzeuge",
+   "url": "https://www.boxxtool.com/products/outdoor-set-l-transporter-leichte-nutzfahrzeuge",
+   "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250723_boxxtool_Outdoor_Set_L_Transporter_Bildmaterial_01.jpg?v=1753267258",
+   "variants": [
+    {
+     "id": "52890264797516",
+     "price": 3799,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Set": "Paneele Anthrazit"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250723_boxxtool_Outdoor_Set_L_Transporter_Bildmaterial_03.jpg?v=1753267599"
+    },
+    {
+     "id": "52890264830284",
+     "price": 4199,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Set": "Paneele Anthrazit & Dekor DIY"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250723_boxxtool_Outdoor_Set_L_Transporter_Bildmaterial_08.jpg?v=1753267599"
+    },
+    {
+     "id": "52890264863052",
+     "price": 4799,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Set": "Paneele Anthrazit & Dekor Eiche"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250723_boxxtool_Outdoor_Set_L_Transporter_Bildmaterial_12.jpg?v=1753267952"
+    },
+    {
+     "id": "52890264895820",
+     "price": 3799,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Set": "Paneele Hellgrau"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250723_boxxtool_Outdoor_Set_L_Transporter_Bildmaterial_16.jpg?v=1753267994"
+    },
+    {
+     "id": "52977287266636",
+     "price": 4199,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Set": "Paneele Hellgrau & Dekor DIY"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250723_boxxtool_Outdoor_Set_L_Transporter_Bildmaterial_20.jpg?v=1753267599"
+    },
+    {
+     "id": "52977287299404",
+     "price": 4799,
+     "compareAtPrice": null,
+     "available": true,
+     "options": {
+      "Set": "Paneele Hellgrau & Dekor Eiche"
+     },
+     "image": "https://cdn.shopify.com/s/files/1/0802/4906/1708/files/250723_boxxtool_Outdoor_Set_L_Transporter_Bildmaterial_24.jpg?v=1753267599"
+    }
+   ]
+  }
+ ]
+}

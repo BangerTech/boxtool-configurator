@@ -13,8 +13,10 @@ export interface ShopConfig {
   storefrontApiVersion: string;
   locale: string;
   currency: string;
-  /** Base URL for share links; empty = current page. */
+  /** Page that opens shared configurations (`<url>#k=<id>`), e.g. the shop page with the widget; empty = `/k/<id>` on the configurator host. */
   shareBaseUrl: string;
+  /** Configurator host serving `/api` and `/k`; empty = the asset base (same host as the app or embed script). */
+  apiBase: string;
   colorValues: Record<ColorId, string>;
   /** Role (e.g. "panel.S40C", "decor.oak.2x2", "set.M") -> shop product. */
   products: Record<string, ProductMapping>;
@@ -24,15 +26,27 @@ export interface ShopVariant {
   id: string;
   /** Price in major units (e.g. EUR). */
   price: number;
+  /** Struck-through "before" price; only set when higher than the price. */
+  compareAtPrice: number | null;
   available: boolean;
   options: Record<string, string>;
+  image: string | null;
 }
 
 export interface ShopProduct {
   handle: string;
   title: string;
   url: string;
+  image: string | null;
   variants: ShopVariant[];
+}
+
+/** Offline copy of the shop articles (scripts/sync-shop.mjs), used when the shop cannot be reached. */
+export interface ShopSnapshot {
+  asOf: string;
+  shopDomain: string;
+  currency: string;
+  products: ShopProduct[];
 }
 
 export interface CartLine {

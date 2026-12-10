@@ -4,8 +4,16 @@ interface GqlProduct {
   handle: string;
   title: string;
   onlineStoreUrl: string | null;
+  featuredImage: { url: string } | null;
   variants: {
-    nodes: { id: string; availableForSale: boolean; price: { amount: string; currencyCode: string }; selectedOptions: { name: string; value: string }[] }[];
+    nodes: {
+      id: string;
+      availableForSale: boolean;
+      price: { amount: string; currencyCode: string };
+      compareAtPrice: { amount: string } | null;
+      image: { url: string } | null;
+      selectedOptions: { name: string; value: string }[];
+    }[];
   };
 }
 
@@ -31,7 +39,7 @@ export function createStorefrontAdapter(config: ShopConfig): CommerceAdapter {
       const fields = handles
         .map(
           (h, i) =>
-            `p${i}: product(handle: ${JSON.stringify(h)}) { handle title onlineStoreUrl variants(first: 100) { nodes { id availableForSale price { amount currencyCode } selectedOptions { name value } } } }`,
+            `p${i}: product(handle: ${JSON.stringify(h)}) { handle title onlineStoreUrl featuredImage { url } variants(first: 100) { nodes { id availableForSale price { amount currencyCode } compareAtPrice { amount } image { url } selectedOptions { name value } } } }`,
         )
         .join("\n");
       const data = await gql<Record<string, GqlProduct | null>>(`query { ${fields} }`);
@@ -44,12 +52,19 @@ export function createStorefrontAdapter(config: ShopConfig): CommerceAdapter {
           handle: p.handle,
           title: p.title,
           url: p.onlineStoreUrl ?? `https://${config.shopDomain}/products/${p.handle}`,
-          variants: p.variants.nodes.map((v) => ({
-            id: v.id,
-            price: Number(v.price.amount),
-            available: v.availableForSale,
-            options: Object.fromEntries(v.selectedOptions.map((o) => [o.name, o.value])),
-          })),
+          image: p.featuredImage?.url ?? null,
+          variants: p.variants.nodes.map((v) => {
+            const price = Number(v.price.amount);
+            const compare = v.compareAtPrice ? Number(v.compareAtPrice.amount) : null;
+            return {
+              id: v.id,
+              price,
+              compareAtPrice: compare != null && compare > price ? compare : null,
+              available: v.availableForSale,
+              options: Object.fromEntries(v.selectedOptions.map((o) => [o.name, o.value])),
+              image: v.image?.url ?? null,
+            };
+          }),
         });
       }
       if (!products.size) throw new Error("Keine Produkte geladen");

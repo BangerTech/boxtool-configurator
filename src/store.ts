@@ -1,19 +1,33 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { customVehicle, getVehicle } from "./data/catalog";
-import { blockOf, dims, dropHeight, problemOf, PROBLEM_TEXT, clampToFloor, settle } from "./lib/grid";
+import { detectLang, translate, type Key, type Lang, type Vars } from "./i18n";
+import { blockOf, dims, dropHeight, problemOf, clampToFloor, gridSize, settle } from "./lib/grid";
+import { track } from "./lib/track";
 import { applyPresets, getPreset, type PresetId } from "./presets";
 import { newId } from "./presets/fill";
 import type { SharedState } from "./lib/share";
 import type { Box, ColorId, Rotation, Vehicle } from "./types";
 
-export type Step = 1 | 2 | 3;
+/** Fahrzeug, Vorlage, Bauen, Prüfen, Teilen, Kaufen. */
+export type Step = 1 | 2 | 3 | 4 | 5 | 6;
+/** Starting point chosen in step 2: complete build matching the outdoor set, single assemblies, or an empty cargo space. */
+export type Template = "complete" | "groups" | "empty";
 type BoxPatch = Partial<Pick<Box, "closed" | "frontOpen" | "decor">>;
+
+/** Server copy of the configuration (fixed short link). */
+export interface CloudRef {
+  id: string;
+  /** Serialised state last written, to skip saves without changes. */
+  saved: string | null;
+}
 
 interface Store {
   step: Step;
+  lang: Lang;
   vehicleId: string;
   custom: Vehicle | null;
+  template: Template;
   presets: PresetId[];
   color: ColorId;
   boxes: Box[];
@@ -28,14 +42,21 @@ interface Store {
   notice: string | null;
   /** Use the recommended outdoor set in the order when it is cheaper. */
   preferSet: boolean;
+  /** Accessory roles the customer deselected in the buy step. */
+  skipped: string[];
+  /** Dimension overlay in the review step. */
+  showMeasures: boolean;
+  cloud: CloudRef | null;
 
   setStep(step: Step): void;
+  setLang(lang: Lang): void;
   setPreferSet(v: boolean): void;
   setVehicle(id: string): void;
   setCustom(lengthMm: number, widthMm: number, heightMm: number, wheelWidthMm?: number): void;
+  setTemplate(t: Template): void;
   togglePreset(id: PresetId): void;
-  clearPresets(): void;
   applySelection(): void;
+  insertPreset(id: PresetId): void;
   setColor(color: ColorId): void;
   select(id: string | null): void;
   setTool(module: string | null): void;
@@ -50,17 +71,33 @@ interface Store {
   clear(): void;
   undo(): void;
   redo(): void;
-  loadShared(s: SharedState): void;
+  toggleAccessory(role: string): void;
+  setShowMeasures(v: boolean): void;
+  setCloud(cloud: CloudRef | null): void;
+  loadShared(s: SharedState, cloud?: CloudRef | null): void;
   say(text: string | null): void;
+  sayKey(key: Key, vars?: Vars): void;
 }
 
 export const vehicleOf = (s: Pick<Store, "vehicleId" | "custom">) => getVehicle(s.vehicleId, s.custom);
 export const keyOf = (s: Pick<Store, "vehicleId" | "custom" | "presets">) =>
   `${s.vehicleId}:${s.custom ? `${s.custom.lengthMm}x${s.custom.widthMm}x${s.custom.heightMm}` : ""}|${[...s.presets].sort().join(",")}`;
 
+/** Assemblies of the complete build per vehicle class (the boxxtool proposals behind the outdoor sets). */
+export function completeBuild(v: Vehicle): PresetId[] {
+  if (v.category === "hochdachkombi") return ["bed", "table"];
+  const all: PresetId[] = ["bed", "kitchen", "highboard", "sideboard"];
+  for (let n = all.length; n > 0; n--) {
+    const pick = all.slice(0, n);
+    if (!applyPresets(v, pick).failed.length) return pick;
+  }
+  return [];
+}
+
 export const useStore = create<Store>()(
   persist(
     (set, get) => {
+      const t = (key: Key, vars?: Vars) => translate(get().lang, key, vars);
       const commit = (boxes: Box[], extra: Partial<Store> = {}) => {
         const { boxes: prev, past } = get();
         set({ boxes, past: [...past.slice(-79), prev], future: [], ...extra });
@@ -74,15 +111,17 @@ export const useStore = create<Store>()(
         const block = blockOf(box);
         const y = dropHeight(v, blocks, block);
         const problem = problemOf(v, blocks, { ...block, y });
-        if (problem) return `Box ${PROBLEM_TEXT[problem]}.`;
+        if (problem) return t("notice.boxProblem", { problem: t(`problem.${problem}`) });
         return settle(v, [...settled, { ...box, y }]);
       };
 
       return {
         step: 1,
-        vehicleId: "mercedes-sprinter-l2h2",
+        lang: detectLang(),
+        vehicleId: "vw-t61-kr",
         custom: null,
-        presets: [],
+        template: "complete",
+        presets: completeBuild(getVehicle("vw-t61-kr")),
         color: "anthrazit",
         boxes: [],
         appliedKey: null,
@@ -93,36 +132,66 @@ export const useStore = create<Store>()(
         future: [],
         notice: null,
         preferSet: true,
+        skipped: [],
+        showMeasures: true,
+        cloud: null,
 
-        setStep: (step) => set({ step, tool: null }),
+        setStep(step) {
+          const s = get();
+          if (s.step === 1 && step > 1) {
+            const v = vehicleOf(s);
+            if (v.id === "custom") track("fahrzeug_eigene_masse", { laenge_mm: v.lengthMm, breite_mm: v.widthMm, hoehe_mm: v.heightMm });
+            else track("fahrzeug_gewaehlt", { fahrzeug: v.id });
+          }
+          set({ step, tool: null, selectedId: null });
+        },
+        setLang: (lang) => set({ lang }),
         setPreferSet: (preferSet) => set({ preferSet }),
-        setVehicle: (vehicleId) => set({ vehicleId }),
+        setVehicle: (vehicleId) => set({ vehicleId, presets: get().template === "complete" ? completeBuild(getVehicle(vehicleId)) : get().presets }),
         setCustom(l, w, h, wheel) {
-          set({ vehicleId: "custom", custom: customVehicle(l, w, h, wheel) });
+          const custom = customVehicle(l, w, h, wheel);
+          set({ vehicleId: "custom", custom, presets: get().template === "complete" ? completeBuild(custom) : get().presets });
+        },
+        setTemplate(template) {
+          const v = vehicleOf(get());
+          set({ template, presets: template === "complete" ? completeBuild(v) : template === "empty" ? [] : get().presets.length ? get().presets : ["bed"] });
         },
         togglePreset(id) {
           const { presets } = get();
-          set({ presets: presets.includes(id) ? presets.filter((p) => p !== id) : [...presets, id] });
+          set({ template: "groups", presets: presets.includes(id) ? presets.filter((p) => p !== id) : [...presets, id] });
         },
-        clearPresets: () => set({ presets: [] }),
 
         applySelection() {
           const s = get();
           const key = keyOf(s);
           if (key === s.appliedKey) {
-            // Same vehicle and modules: keep manual edits.
+            // Same vehicle and template: keep manual edits.
             set({ step: 3 });
             return;
           }
           const v = vehicleOf(s);
           const { boxes, failed } = applyPresets(v, s.presets);
+          if (s.presets.length) track("vorlage_geladen", { vorlage: s.template === "complete" ? `komplett-${v.setId}` : s.presets.join("+"), fahrzeug: v.id });
           commit(boxes, {
             step: 3,
             appliedKey: key,
             selectedId: null,
             tool: null,
-            notice: failed.length ? `Passt nicht in dieses Fahrzeug: ${failed.map((f) => getPreset(f).label).join(", ")}` : null,
+            notice: failed.length ? t("notice.presetFailed", { list: failed.map((f) => t(`preset.${f}.label`)).join(", ") }) : null,
           });
+        },
+
+        insertPreset(id) {
+          const s = get();
+          const v = vehicleOf(s);
+          const { nx, ny, nz } = gridSize(v);
+          const added = getPreset(id).generate({ v, existing: s.boxes, selected: [id], nx, ny, nz });
+          if (!added?.length) {
+            set({ notice: t("notice.noRoomFor", { name: t(`preset.${id}.label`) }) });
+            return;
+          }
+          track("vorlage_geladen", { vorlage: id, fahrzeug: v.id });
+          commit(settle(v, [...s.boxes, ...added]), { notice: t("notice.inserted", { name: t(`preset.${id}.label`), n: added.length }), selectedId: null, tool: null });
         },
 
         setColor: (color) => set({ color }),
@@ -168,7 +237,7 @@ export const useStore = create<Store>()(
             boxes.filter((b) => b.id !== id),
             { ...box, ...pos, rot },
           );
-          if (typeof result === "string") set({ notice: `Drehen nicht möglich: ${result}` });
+          if (typeof result === "string") set({ notice: t("notice.rotateFailed", { reason: result }) });
           else commit(result, { notice: null });
         },
 
@@ -208,25 +277,52 @@ export const useStore = create<Store>()(
           set({ boxes: future[0], future: future.slice(1), past: [...past, boxes], selectedId: null });
         },
 
-        loadShared(s) {
+        toggleAccessory(role) {
+          const { skipped } = get();
+          set({ skipped: skipped.includes(role) ? skipped.filter((r) => r !== role) : [...skipped, role] });
+        },
+        setShowMeasures: (showMeasures) => set({ showMeasures }),
+        setCloud: (cloud) => set({ cloud }),
+
+        loadShared(s, cloud = null) {
           const next = { vehicleId: s.vehicleId, custom: s.custom, presets: s.presets };
-          commit(s.boxes, { ...next, color: s.color, step: 3, appliedKey: keyOf(next), selectedId: null, tool: null, notice: "Geteilte Konfiguration geladen." });
+          commit(s.boxes, {
+            ...next,
+            color: s.color,
+            step: 3,
+            appliedKey: keyOf(next),
+            selectedId: null,
+            tool: null,
+            cloud,
+            notice: t("notice.sharedLoaded"),
+          });
         },
         say: (notice) => set({ notice }),
+        sayKey: (key, vars) => set({ notice: t(key, vars) }),
       };
     },
     {
       name: "boxxtool-configurator",
-      version: 1,
+      version: 2,
+      migrate: (persisted) => {
+        const s = persisted as Partial<Store> & { step?: number };
+        // Version 1 had three steps (vehicle, modules, editor).
+        return { ...s, step: s.step === 3 ? 3 : s.step === 2 ? 2 : 1 } as Store;
+      },
       partialize: (s) => ({
         step: s.step,
+        lang: s.lang,
         vehicleId: s.vehicleId,
         custom: s.custom,
+        template: s.template,
         presets: s.presets,
         color: s.color,
         boxes: s.boxes,
         appliedKey: s.appliedKey,
         preferSet: s.preferSet,
+        skipped: s.skipped,
+        showMeasures: s.showMeasures,
+        cloud: s.cloud,
       }),
     },
   ),

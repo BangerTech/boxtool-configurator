@@ -1,5 +1,5 @@
-import { useMemo, type ReactNode } from "react";
-import { Grid, Html } from "@react-three/drei";
+import { useMemo } from "react";
+import { Grid } from "@react-three/drei";
 import type { ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { GRID } from "../../data/catalog";
@@ -7,15 +7,32 @@ import { arches, gridSize } from "../../lib/grid";
 import type { Vehicle } from "../../types";
 import { MM } from "./interaction";
 
+/** Painted inner body sheet of the real vehicle models (wheel arches, floor edge). */
+export const BODY_COLOR = "#e4e6e8";
+
 const mat = {
   floor: new THREE.MeshStandardMaterial({ color: "#7d838b", roughness: 0.9 }),
   wall: new THREE.MeshStandardMaterial({ color: "#e6e7e8", roughness: 0.8 }),
   arch: new THREE.MeshStandardMaterial({ color: "#8e939a", roughness: 0.7 }),
+  body: new THREE.MeshStandardMaterial({ color: BODY_COLOR, roughness: 0.55 }),
 };
+
+/** Wheel arch housing as in a panel van: a box along the wall with rounded upper edges, extruded from the wall inwards. */
+function archGeometry(len: number, h: number, depth: number) {
+  const r = Math.min(h * 0.7, len * 0.3);
+  const s = new THREE.Shape();
+  s.moveTo(0, 0);
+  s.lineTo(0, h - r);
+  s.quadraticCurveTo(0, h, r, h);
+  s.lineTo(len - r, h);
+  s.quadraticCurveTo(len, h, len, h - r);
+  s.lineTo(len, 0);
+  s.closePath();
+  return new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 3, curveSegments: 12 });
+}
 
 interface Props {
   vehicle: Vehicle;
-  labels?: boolean;
   /** Inner walls; only needed without a real vehicle model and outside the exterior view. */
   walls?: boolean;
   onFloorMove?: (e: ThreeEvent<PointerEvent>) => void;
@@ -26,12 +43,23 @@ interface Props {
  * Cargo body seen from outside: walls only have their inner side, so the walls facing the camera are culled
  * and the interior stays visible from every angle (dollhouse view).
  */
-export function CargoSpace({ vehicle: v, labels = true, walls = true, onFloorMove, onFloorClick }: Props) {
+export function CargoSpace({ vehicle: v, walls = true, onFloorMove, onFloorClick }: Props) {
   const L = v.lengthMm * MM;
   const W = v.widthMm * MM;
   const H = v.heightMm * MM;
   const { nx, nz } = gridSize(v);
   const outline = useMemo(() => new THREE.EdgesGeometry(new THREE.BoxGeometry(L, H, W)), [L, H, W]);
+  const archGeometries = useMemo(
+    () =>
+      arches(v).map((a) => {
+        const len = (a.x1 - a.x0) * MM;
+        // The bevel adds 15 mm all round; the arch keeps its nominal size and reaches into the wall instead.
+        const depth = (a.z1 - a.z0) * MM + 0.05;
+        const z = a.z0 === 0 ? -0.05 : a.z0 * MM;
+        return { geometry: archGeometry(len - 0.03, a.h * MM - 0.015, depth - 0.03), position: new THREE.Vector3(a.x0 * MM + 0.015, 0, z + 0.015) };
+      }),
+    [v],
+  );
 
   return (
     <group>
@@ -61,22 +89,9 @@ export function CargoSpace({ vehicle: v, labels = true, walls = true, onFloorMov
         </>
       )}
 
-      {arches(v).map((a, i) => {
-        const len = (a.x1 - a.x0) * MM;
-        const depth = (a.z1 - a.z0) * MM;
-        return (
-          <mesh
-            key={i}
-            position={[(a.x0 + a.x1) * 0.5 * MM, 0, (a.z0 + a.z1) * 0.5 * MM]}
-            rotation={[Math.PI / 2, 0, 0]}
-            scale={[len / 2, depth, a.h * MM]}
-            material={mat.arch}
-            raycast={() => null}
-          >
-            <cylinderGeometry args={[1, 1, 1, 24, 1, false, Math.PI / 2, Math.PI]} />
-          </mesh>
-        );
-      })}
+      {archGeometries.map((a, i) => (
+        <mesh key={i} geometry={a.geometry} position={a.position} material={v.model ? mat.body : mat.arch} raycast={() => null} />
+      ))}
 
       <Grid
         position={[(nx * GRID * MM) / 2, 0.002, (nz * GRID * MM) / 2]}
@@ -90,23 +105,6 @@ export function CargoSpace({ vehicle: v, labels = true, walls = true, onFloorMov
         fadeDistance={40}
         raycast={() => null}
       />
-
-      {labels && (
-        <>
-          <Label position={[0.1, 0.02, W / 2]}>Fahrerhaus</Label>
-          <Label position={[L - 0.1, 0.02, W / 2]}>Hecktüren</Label>
-          <Label position={[L / 2, 0.02, W - 0.08]}>Schiebetür-Seite · {v.lengthMm.toLocaleString("de-DE")} mm</Label>
-          <Label position={[L - 0.05, H / 2, W - 0.05]}>{v.heightMm.toLocaleString("de-DE")} mm</Label>
-        </>
-      )}
     </group>
-  );
-}
-
-function Label({ position, children }: { position: [number, number, number]; children: ReactNode }) {
-  return (
-    <Html position={position} center zIndexRange={[5, 0]} style={{ pointerEvents: "none" }}>
-      <div className="whitespace-nowrap rounded bg-black/55 px-1.5 py-0.5 text-[10px] text-neutral-200">{children}</div>
-    </Html>
   );
 }

@@ -1,7 +1,5 @@
 {
   "gridMm": 200,
-  "pricesAsOf": "2026-12-07",
-  "currency": "EUR",
   "vehicles": [
     {
       "id": "vw-caddy-maxi",
@@ -31,11 +29,11 @@
       "widthMm": 1700,
       "wheelWidthMm": 1244,
       "heightMm": 1410,
-      "arch": { "startMm": 1270, "lengthMm": 860, "heightMm": 290 },
-      "source": "VW Nutzfahrzeuge, technische Zeichnung Transporter 6.1 Kastenwagen",
+      "arch": { "startMm": 1280, "lengthMm": 860, "heightMm": 290 },
+      "source": "VW Nutzfahrzeuge, technische Zeichnung Transporter 6.1 Kastenwagen (Radkasten mittig über der Hinterachse: Überhang vorn 998 + Radstand 3000)",
       "image": "vehicles/vw-t61.jpg",
       "body": { "lengthMm": 4904, "widthMm": 1904, "heightMm": 1990, "wheelbaseMm": 3000, "floorMm": 540, "tireMm": 690, "cabMm": 2272, "hoodMm": 780, "cowlMm": 1130, "screenMm": 820, "cabRoofMm": 1990, "bumperMm": 820 },
-      "model": { "src": "vehicles/vw-t61.glb", "front": "+z", "paint": [["metal_blanc", "paint"], ["tissu", "#2c2d30"]], "title": "Volkswagen van T6", "author": "IrisProcess", "license": "CC BY 4.0", "sourceUrl": "https://sketchfab.com/3d-models/volkswagen-van-t6-b36c0e9bf97b479f9193cce337f4d4c2" }
+      "model": { "src": "vehicles/vw-t61.glb", "front": "+z", "cargoSpan": [0.4808, 0.9912], "normals": "main\\.?009", "rearDoors": "Retopo_Slice\\.?009|Cube\\.?04[78]_|feux_stop|Text\\.?002|Cube\\.?042_|Retopo_Slice\\.?020", "paint": [["metal_blanc", "paint"], ["tissu", "#2c2d30"]], "title": "Volkswagen van T6", "author": "IrisProcess", "license": "CC BY 4.0", "sourceUrl": "https://sketchfab.com/3d-models/volkswagen-van-t6-b36c0e9bf97b479f9193cce337f4d4c2" }
     },
     {
       "id": "ford-transit-custom-l1h1",
@@ -107,7 +105,7 @@
       "source": "Mercedes-Benz, Werksangaben (via vanquarters.com)",
       "image": "vehicles/sprinter.jpg",
       "body": { "lengthMm": 5932, "widthMm": 2020, "heightMm": 2680, "wheelbaseMm": 3665, "floorMm": 670, "tireMm": 720, "cabMm": 2600, "hoodMm": 950, "cowlMm": 1250, "screenMm": 800, "cabRoofMm": 2100, "bumperMm": 900 },
-      "model": { "src": "vehicles/sprinter.glb", "front": "+z", "fit": "box", "overhangMm": 230, "paint": [["License_Plate", "#e8e9eb"]], "title": "2019 Mercedes-Benz Sprinter", "author": "tonielpro520", "license": "CC BY 4.0", "sourceUrl": "https://sketchfab.com/3d-models/2019-mercedes-benz-sprinter-5788a290ddb5483fbbd5831aeef829a1" }
+      "model": { "src": "vehicles/sprinter.glb", "front": "+z", "fit": "box", "cargoSpan": [0.3504, 0.9198], "normals": "CarPaint", "paint": [["License_Plate", "#e8e9eb"]], "title": "2019 Mercedes-Benz Sprinter", "author": "tonielpro520", "license": "CC BY 4.0", "sourceUrl": "https://sketchfab.com/3d-models/2019-mercedes-benz-sprinter-5788a290ddb5483fbbd5831aeef829a1" }
     }
   ],
   "modules": [
@@ -125,6 +123,7 @@
   "connectorSetSize": 16,
   "connectorsPerPanel": 0.4,
   "diyDecorConnectors": 4,
+  "gripSetSize": 6,
   "sets": [
     { "id": "S", "label": "Outdoor S-Set (Hochdachkombi)", "panels": { "S20": 12, "R2040": 24, "S40": 54 }, "connectorSets": 9 },
     { "id": "M", "label": "Outdoor M-Set (Kleinbus)", "panels": { "S20": 12, "R2040": 36, "S40": 72 }, "connectorSets": 11 },
@@ -136,27 +135,6 @@
       "note": "boxxtool nennt nur 186 Paneele gesamt, die Aufteilung ist geschätzt."
     }
   ],
-  "fallbackPrices": {
-    "panel.S20": 99,
-    "panel.S20C": 119,
-    "panel.R2040": 99,
-    "panel.R2040C": 119,
-    "panel.S40": 149,
-    "panel.S40C": 169,
-    "special.S20": 209,
-    "special.R2040": 209,
-    "special.S40": 309,
-    "connectorSet": 15,
-    "decor.oak.1x1": 14.99,
-    "decor.oak.1x2": 28.99,
-    "decor.oak.2x2": 49.99,
-    "decor.diy.1x1": 5.99,
-    "decor.diy.1x2": 10.99,
-    "decor.diy.2x2": 22.99,
-    "set.S": 1799,
-    "set.M": 2399,
-    "set.L": 3799
-  },
   "proposals": [
     { "module": "bed", "category": "hochdachkombi", "panels": 304, "connectors": 128 },
     { "module": "table", "category": "hochdachkombi", "panels": 40, "connectors": 16 },

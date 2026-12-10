@@ -12,19 +12,18 @@ import { CargoSpace } from "./CargoSpace";
 import { DragController } from "./DragController";
 import { Knuckles } from "./Knuckles";
 import { MM, beginDrag, drag, ghostAt, useInteraction } from "./interaction";
-import { sceneCanvas } from "./sceneCanvas";
+import { sceneCanvas, scenePreview } from "./sceneCanvas";
+import { previewOf } from "../../lib/cloud";
 import { VehicleBody } from "./VehicleBody";
 import { VehicleModel } from "./VehicleModel";
+import { Measures } from "./Measures";
+import { LOCALE } from "../../i18n";
+import { useT } from "../../i18n/useT";
+import { measureAisle } from "../../lib/measure";
 
 const FOV = 35;
 type View = "angle" | "top" | "side" | "rear" | "outside";
-const VIEWS: [View, string][] = [
-  ["angle", "3D"],
-  ["top", "Oben"],
-  ["side", "Seite"],
-  ["rear", "Heck"],
-  ["outside", "Außen"],
-];
+const VIEWS: View[] = ["angle", "top", "side", "rear", "outside"];
 
 /** Camera position and look-at point per view, in scene coordinates (cargo space centred at the origin). */
 function viewOf(view: View, v: Vehicle): { position: THREE.Vector3; target: THREE.Vector3 } {
@@ -35,7 +34,8 @@ function viewOf(view: View, v: Vehicle): { position: THREE.Vector3; target: THRE
   const tan = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
   const dist = (Math.max((L + b.lengthMm * MM) / 2, W * 1.3, H) * 0.62) / tan;
   const cargo = new THREE.Vector3(0, H * 0.35, 0);
-  if (view === "top") return { position: new THREE.Vector3(0, dist * 1.05, 0.001), target: cargo };
+  // A slight tilt towards +z fixes the orbit azimuth, so the vehicle lies horizontally with the cab on the left.
+  if (view === "top") return { position: new THREE.Vector3(0, dist * 1.05, dist * 0.03), target: cargo };
   if (view === "side") {
     const cx = ((b.lengthMm - 2 * b.cabMm) / 2) * MM - L / 2;
     const d = (b.lengthMm * MM * 0.45) / tan;
@@ -53,12 +53,27 @@ function viewOf(view: View, v: Vehicle): { position: THREE.Vector3; target: THRE
   return { position: new THREE.Vector3(dist * 0.5, H / 2 + dist * 0.55, dist * 0.72), target: cargo };
 }
 
-/** 3D editor, or with `preview` a read-only turntable of the given boxes (module step). */
-export default function Scene({ preview }: { preview?: Box[] }) {
+/**
+ * 3D editor; with `review` the same view without editing plus the dimension overlay, with `preview` a read-only
+ * turntable of the given boxes (template step).
+ */
+export default function Scene({ preview, review }: { preview?: Box[]; review?: boolean }) {
   const state = useStore();
+  const t = useT();
   const { selectedId, tool, color } = state;
   const boxes = preview ?? state.boxes;
-  const editable = !preview;
+  const interactive = !preview;
+  const editable = interactive && !review;
+  const aisle = useMemo(() => (review && state.showMeasures ? measureAisle(vehicleOf(state), boxes) : null), [review, state.showMeasures, state.vehicleId, state.custom, boxes]);
+  const mm = (n: number) => `${n.toLocaleString(LOCALE[state.lang])} mm`;
+
+  useEffect(() => {
+    if (!interactive) return;
+    return () => {
+      scenePreview.current = previewOf(sceneCanvas.current) ?? scenePreview.current;
+      sceneCanvas.current = null;
+    };
+  }, [interactive]);
   const vehicle = vehicleOf(state);
   const colorHex = COLORS.find((c) => c.id === color)?.hex ?? COLORS[0].hex;
   const invalid = useMemo(() => (editable ? validateAll(vehicle, boxes) : new Map()), [editable, vehicle, boxes]);
@@ -113,11 +128,11 @@ export default function Scene({ preview }: { preview?: Box[] }) {
     updateToolGhost(pointOf(e));
     const g = useInteraction.getState().ghost;
     if (g?.valid) s.addBox(s.tool, g.x, g.z, s.toolRot);
-    else s.say("Hier ist kein Platz für diese Box.");
+    else s.sayKey("notice.noRoomHere");
   };
 
   const initial = viewOf("angle", vehicle);
-  const start = editable ? initial.position : initial.position.clone().sub(initial.target).multiplyScalar(0.72).add(initial.target);
+  const start = interactive ? initial.position : initial.position.clone().sub(initial.target).multiplyScalar(0.72).add(initial.target);
 
   return (
     <div
@@ -126,9 +141,9 @@ export default function Scene({ preview }: { preview?: Box[] }) {
         if (editable && !drag.current) useInteraction.setState({ ghost: null });
       }}
     >
-      {editable && (
+      {interactive && (
         <div className="bx-no-print absolute left-1/2 top-3 z-20 flex -translate-x-1/2 gap-1 rounded-md bg-[#2a2c33]/90 p-1 text-xs backdrop-blur">
-          {VIEWS.map(([id, label]) => (
+          {VIEWS.map((id) => (
             <button
               key={id}
               type="button"
@@ -136,9 +151,9 @@ export default function Scene({ preview }: { preview?: Box[] }) {
                 setView(id);
                 setViewTick((t) => t + 1);
               }}
-              className={`rounded px-3 py-1.5 ${view === id ? "bg-white/10 text-white" : "text-neutral-400 hover:text-white"}`}
+              className={`rounded px-2.5 py-1.5 sm:px-3 ${view === id ? "bg-white/10 text-white" : "text-neutral-400 hover:text-white"}`}
             >
-              {label}
+              {t(`view.${id}`)}
             </button>
           ))}
         </div>
@@ -148,10 +163,10 @@ export default function Scene({ preview }: { preview?: Box[] }) {
         key={vehicle.id + vehicle.lengthMm}
         dpr={[1, 2]}
         camera={{ position: [start.x, start.y, start.z], fov: FOV, near: 0.05, far: 120 }}
-        gl={{ antialias: true, preserveDrawingBuffer: editable }}
+        gl={{ antialias: true, preserveDrawingBuffer: interactive }}
         onCreated={({ gl }) => {
           gl.localClippingEnabled = true;
-          if (editable) sceneCanvas.current = gl.domElement;
+          if (interactive) sceneCanvas.current = gl.domElement;
         }}
         onPointerMissed={() => editable && !useStore.getState().tool && useStore.getState().select(null)}
       >
@@ -175,7 +190,7 @@ export default function Scene({ preview }: { preview?: Box[] }) {
           ) : (
             <VehicleBody vehicle={vehicle} cutaway={view !== "outside"} />
           )}
-          <CargoSpace vehicle={vehicle} labels={editable && view !== "outside"} walls={!vehicle.model && view !== "outside"} onFloorMove={editable ? onToolMove : undefined} onFloorClick={editable ? onToolClick : undefined} />
+          <CargoSpace vehicle={vehicle} walls={!vehicle.model && view !== "outside"} onFloorMove={editable ? onToolMove : undefined} onFloorClick={editable ? onToolClick : undefined} />
           {visibleBoxes.map((b) => (
             <BoxModule
               key={b.id}
@@ -201,25 +216,15 @@ export default function Scene({ preview }: { preview?: Box[] }) {
           ))}
           <Knuckles boxes={visibleBoxes} colorHex={colorHex} />
           {editable && <DragController vehicle={vehicle} />}
+          {aisle && <Measures aisle={aisle} labels={{ width: t("measure.width", { mm: mm(aisle.widthMm) }), length: t("measure.length", { mm: mm(aisle.lengthMm) }), headroom: t("measure.headroom", { mm: mm(aisle.headroomMm) }) }} />}
         </group>
 
-        <CameraRig view={view} tick={viewTick} vehicle={vehicle} turntable={!editable} />
+        <CameraRig view={view} tick={viewTick} vehicle={vehicle} turntable={!interactive} />
       </Canvas>
 
-      {vehicle.model && (
-        <a
-          href={vehicle.model.sourceUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="bx-no-print absolute bottom-1 right-2 z-10 text-[10px] text-neutral-500 hover:text-neutral-300"
-        >
-          3D-Modell „{vehicle.model.title}“ von {vehicle.model.author}, {vehicle.model.license}
-        </a>
-      )}
-
       {editable && tool && (
-        <div className="bx-no-print pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-md bg-[#2a2c33]/90 px-3 py-1.5 text-xs text-neutral-300">
-          Klicken zum Platzieren · R dreht · Esc beendet
+        <div className="bx-no-print pointer-events-none absolute bottom-3 left-1/2 max-w-[90%] -translate-x-1/2 rounded-md bg-[#2a2c33]/90 px-3 py-1.5 text-center text-xs text-neutral-300">
+          {t("editor.toolHint")}
         </div>
       )}
     </div>

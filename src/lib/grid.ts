@@ -13,13 +13,6 @@ export interface Block {
 
 export type Problem = "outside" | "collision" | "arch" | "floating";
 
-export const PROBLEM_TEXT: Record<Problem, string> = {
-  outside: "ragt aus dem Laderaum",
-  collision: "überschneidet sich mit einer anderen Box",
-  arch: "kollidiert mit dem Radkasten",
-  floating: "schwebt (keine Auflage)",
-};
-
 export function gridSize(v: Vehicle) {
   return {
     nx: Math.floor(v.lengthMm / GRID),

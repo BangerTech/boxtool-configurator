@@ -37,7 +37,7 @@ function parseJson(text: string | null): Partial<ShopConfig> | null {
 }
 
 /**
- * <boxxtool-configurator data-shop-domain="…" data-storefront-token="…" data-adapter="ajax" data-height="85vh"
+ * <boxxtool-configurator data-shop-domain="…" data-storefront-token="…" data-adapter="ajax" data-height="85vh" data-api-base="…"
  *   data-config='{"products": {…}}'></boxxtool-configurator>
  * A `<script type="application/json">` child is read as config as well (used by the Liquid section).
  */
@@ -56,6 +56,7 @@ class BoxxtoolConfigurator extends HTMLElement {
       storefrontToken: d.storefrontToken,
       adapter: d.adapter as ShopConfig["adapter"] | undefined,
       shareBaseUrl: d.shareBaseUrl,
+      apiBase: d.apiBase ?? (scriptSrc ? new URL("../", scriptSrc).href : undefined),
       locale: d.locale,
       currency: d.currency,
     });

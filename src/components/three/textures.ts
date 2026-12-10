@@ -254,6 +254,33 @@ function drawOak(ctx: CanvasRenderingContext2D, w: number, h: number) {
   }
 }
 
+/** Asteiche: the oak veneer with dark knots and the grain flowing around them. */
+function drawKnottyOak(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  drawOak(ctx, w, h);
+  const rnd = seeded(w * 7 + h * 29);
+  const knots = 2 + Math.floor(rnd() * 3);
+  for (let k = 0; k < knots; k++) {
+    const x = w * (0.15 + rnd() * 0.7);
+    const y = h * (0.15 + rnd() * 0.7);
+    const r = Math.min(w, h) * (0.025 + rnd() * 0.035);
+    for (let ring = 6; ring > 0; ring--) {
+      ctx.strokeStyle = `rgba(105,68,36,${0.12 + ring * 0.03})`;
+      ctx.lineWidth = 1 + rnd() * 1.5;
+      ctx.beginPath();
+      ctx.ellipse(x, y, r * (1 + ring * 0.9), r * (0.5 + ring * 0.35), 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r * 1.2);
+    g.addColorStop(0, "rgba(52,30,14,0.95)");
+    g.addColorStop(0.6, "rgba(84,52,26,0.85)");
+    g.addColorStop(1, "rgba(120,80,45,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(x, y, r * 1.2, r * 0.9, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 function drawDiy(ctx: CanvasRenderingContext2D, w: number, h: number) {
   const rnd = seeded(w * 13 + h * 17);
   ctx.fillStyle = "#3e2721";
@@ -268,7 +295,7 @@ function drawDiy(ctx: CanvasRenderingContext2D, w: number, h: number) {
 }
 
 /**
- * Decor element on a box front: oak veneer (Queenply) or brown phenolic film (DIY), framed by the grey
+ * Decor element on a box front: oak or knotty oak veneer (Queenply) or brown phenolic film (DIY), framed by the grey
  * connectors, with the milled connector seats (two screw points each) on every 20 cm edge segment.
  */
 function decorCanvas(kind: Exclude<DecorKind, "none">, u: number, v: number) {
@@ -284,6 +311,7 @@ function decorCanvas(kind: Exclude<DecorKind, "none">, u: number, v: number) {
   roundRect(ctx, 3 * mm, 3 * mm, w - 6 * mm, h - 6 * mm, 2 * mm);
   ctx.clip();
   if (kind === "oak") drawOak(ctx, w, h);
+  else if (kind === "knotty") drawKnottyOak(ctx, w, h);
   else drawDiy(ctx, w, h);
   ctx.restore();
   roundRect(ctx, 3 * mm, 3 * mm, w - 6 * mm, h - 6 * mm, 2 * mm);
@@ -327,7 +355,7 @@ export function decorMaterial(kind: Exclude<DecorKind, "none">, u: number, v: nu
   if (!m) {
     m = new THREE.MeshStandardMaterial({
       map: texture(decorCanvas(kind, u, v)),
-      roughness: kind === "oak" ? 0.7 : 0.4,
+      roughness: kind === "diy" ? 0.4 : 0.7,
       side: THREE.DoubleSide,
     });
     cache.set(key, m);
